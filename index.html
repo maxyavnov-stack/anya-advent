@@ -40,11 +40,23 @@
   }
   header p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
-  /* ===== Навигация по якорям (без JS) ===== */
+  /* ===== Скрытые radio для запоминания выбора (чистый CSS, без JS) ===== */
+  .choice-input { position: absolute; opacity: 0; pointer-events: none; }
+
+  /* ===== Навигация по якорям ===== */
   .screen { display: none; }
   .screen:target { display: block; }
-  #home:target ~ .grid-home { display: grid; }
-  .grid-home { display: none; }
+  .grid-home { display: grid; }
+  .grid-home:not(:target) { }
+  /* прячем сетку, когда открыт любой экран */
+  .grid-home:has(~ .screen:target) { display: none; }
+  /* запасной вариант для старых браузеров: сетка видна только на #home */
+  @supports not selector(:has(*)) {
+    .grid-home { display: none; }
+    #home:target { display: grid; }
+  }
+  #home { display: none; }
+  #home:target { display: grid; }
 
   /* Сетка окошек */
   .grid {
@@ -100,6 +112,7 @@
     background: linear-gradient(90deg, var(--gold), #e09a2f);
     color: #1a1205;
     margin: 10px 0;
+    cursor: pointer;
   }
   .btn.rose-btn {
     background: linear-gradient(90deg, var(--rose), #e88ba0);
@@ -110,6 +123,45 @@
     border: 1px solid var(--card-border);
     color: var(--muted);
   }
+  /* выбранный вариант подсвечивается */
+  .choice-input:checked ~ .wrap .opt-label[for="act-kalyan"],
+  .choice-input:checked ~ .wrap .opt-label[for="act-walk"],
+  .choice-input:checked ~ .wrap .opt-label[for="act-custom"],
+  .choice-input:checked ~ .wrap .opt-label[for="day-tue"],
+  .choice-input:checked ~ .wrap .opt-label[for="day-wed"],
+  .choice-input:checked ~ .wrap .opt-label[for="day-thu"],
+  .choice-input:checked ~ .wrap .opt-label[for="day-fri"],
+  .choice-input:checked ~ .wrap .opt-label[for="day-sun"],
+  .choice-input:checked ~ .wrap .opt-label[for="extra-cinema"],
+  .choice-input:checked ~ .wrap .opt-label[for="extra-dinner"] {
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(245,185,66,.35);
+  }
+  #act-kalyan:checked ~ .wrap .opt-label[for="act-kalyan"],
+  #act-walk:checked ~ .wrap .opt-label[for="act-walk"],
+  #act-custom:checked ~ .wrap .opt-label[for="act-custom"],
+  #day-tue:checked ~ .wrap .opt-label[for="day-tue"],
+  #day-wed:checked ~ .wrap .opt-label[for="day-wed"],
+  #day-thu:checked ~ .wrap .opt-label[for="day-thu"],
+  #day-fri:checked ~ .wrap .opt-label[for="day-fri"],
+  #day-sun:checked ~ .wrap .opt-label[for="day-sun"],
+  #extra-cinema:checked ~ .wrap .opt-label[for="extra-cinema"],
+  #extra-dinner:checked ~ .wrap .opt-label[for="extra-dinner"] {
+    background: linear-gradient(90deg, var(--gold), #e09a2f);
+    color: #1a1205;
+    border-color: var(--gold);
+  }
+  .opt-label { display: block; }
+
+  /* «Думаем...» */
+  .thinking-dots span {
+    display: inline-block;
+    animation: blink 1.4s infinite;
+    font-size: 28px;
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: .2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
 
   .custom-input {
     width: 100%;
@@ -124,20 +176,7 @@
     resize: vertical;
   }
   .custom-input::placeholder { color: var(--muted); opacity: .6; }
-  .custom-input:focus {
-    outline: none;
-    border-color: var(--gold);
-  }
-
-  /* «Думаем...» — CSS-анимация точек */
-  .thinking-dots span {
-    display: inline-block;
-    animation: blink 1.4s infinite;
-    font-size: 28px;
-  }
-  .thinking-dots span:nth-child(2) { animation-delay: .2s; }
-  .thinking-dots span:nth-child(3) { animation-delay: .4s; }
-  @keyframes blink { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  .custom-input:focus { outline: none; border-color: var(--gold); }
 
   /* Финальная карточка */
   .final-card {
@@ -165,9 +204,49 @@
     margin-bottom: 14px;
   }
   .final-card h2 { font-size: 24px; margin-bottom: 16px; }
+  .final-card .detail {
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    font-size: 15px;
+    text-align: left;
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  .final-card .detail .label { color: var(--muted); }
+  .final-card .detail .value { color: var(--gold); font-weight: 600; text-align: right; }
   .final-card .note {
     margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.6;
   }
+
+  /* ===== Магия финала: показываем только выбранные значения ===== */
+  .final-val { display: none; }
+  #act-kalyan:checked  ~ .wrap .fv-act-kalyan,
+  #act-walk:checked     ~ .wrap .fv-act-walk,
+  #act-custom:checked    ~ .wrap .fv-act-custom,
+  #day-tue:checked       ~ .wrap .fv-day-tue,
+  #day-wed:checked       ~ .wrap .fv-day-wed,
+  #day-thu:checked       ~ .wrap .fv-day-thu,
+  #day-fri:checked       ~ .wrap .fv-day-fri,
+  #day-sun:checked       ~ .wrap .fv-day-sun,
+  #extra-cinema:checked  ~ .wrap .fv-extra-cinema,
+  #extra-dinner:checked  ~ .wrap .fv-extra-dinner { display: inline; }
+
+  /* если день не выбран — показываем заглушку */
+  .fv-day-none { display: inline; }
+  #day-tue:checked ~ .wrap .fv-day-none,
+  #day-wed:checked ~ .wrap .fv-day-none,
+  #day-thu:checked ~ .wrap .fv-day-none,
+  #day-fri:checked ~ .wrap .fv-day-none,
+  #day-sun:checked ~ .wrap .fv-day-none { display: none; }
+  .fv-act-none { display: inline; }
+  #act-kalyan:checked ~ .wrap .fv-act-none,
+  #act-walk:checked    ~ .wrap .fv-act-none,
+  #act-custom:checked   ~ .wrap .fv-act-none { display: none; }
+  .fv-extra-none { display: inline; }
+  #extra-cinema:checked ~ .wrap .fv-extra-none,
+  #extra-dinner:checked  ~ .wrap .fv-extra-none { display: none; }
 
   footer {
     text-align: center; margin-top: 26px;
@@ -176,13 +255,26 @@
 </style>
 </head>
 <body>
+<!-- Скрытые radio: запоминают выбор Ани (работает без JS) -->
+<input type="radio" name="activity" class="choice-input" id="act-kalyan">
+<input type="radio" name="activity" class="choice-input" id="act-walk">
+<input type="radio" name="activity" class="choice-input" id="act-custom">
+<input type="radio" name="day" class="choice-input" id="day-tue">
+<input type="radio" name="day" class="choice-input" id="day-wed">
+<input type="radio" name="day" class="choice-input" id="day-thu">
+<input type="radio" name="day" class="choice-input" id="day-fri">
+<input type="radio" name="day" class="choice-input" id="day-sun">
+<input type="radio" name="extra" class="choice-input" id="extra-cinema">
+<input type="radio" name="extra" class="choice-input" id="extra-dinner">
+
+<div class="wrap">
 <div class="container">
   <header>
     <h1>Адвент-календарь для Ани</h1>
     <p>6 окошек. 6 шагов. Один очень важный вопрос в конце.<br>Открыть можно только по порядку ❤️</p>
   </header>
 
-  <!-- ГЛАВНАЯ: сетка окошек (видна по умолчанию и на #home) -->
+  <!-- ГЛАВНАЯ: сетка окошек -->
   <div class="grid grid-home" id="home">
     <a class="door next" href="#door1"><span class="num">1</span><span class="day">Вт</span></a>
     <a class="door dim" href="#door1"><span class="num">2</span><span class="day">Ср</span></a>
@@ -216,49 +308,41 @@
     <a class="btn" href="#door3">Так и быть, дальше</a>
   </div>
 
-  <!-- Окошко 3: кальян или прогулка -->
+  <!-- Окошко 3: что делаем (выбор запоминается) -->
   <div class="screen card" id="door3">
     <div class="tag">Окошко 3 · Чт</div>
     <h2>Что делаем? 💨</h2>
-    <div class="content">Выбирай. Это безопасно. Наверное.</div>
-    <a class="btn rose-btn" href="#door3-kalyan">Кальян курить когда идем 😏</a>
-    <a class="btn rose-btn" href="#door3-walk">Прогулка 🚶‍♀️</a>
-    <a class="btn ghost" href="#door3-custom">Ничего из этого — напишу сама</a>
-  </div>
-  <div class="screen card" id="door3-kalyan">
-    <div class="tag">Выбор зафиксирован</div>
-    <h2>Кальян, отличено 💨</h2>
-    <div class="content">Записал. Изменить решение можно только в пользу ещё одного кальяна.</div>
+    <div class="content">Тапни по варианту — он подсветится. Потом жми «Дальше».</div>
+    <label class="btn rose-btn opt-label" for="act-kalyan">Кальян курить когда идем 😏</label>
+    <label class="btn rose-btn opt-label" for="act-walk">Прогулка 🚶‍♀️</label>
+    <label class="btn ghost opt-label" for="act-custom">Ничего из этого — напишу сама</label>
     <a class="btn" href="#door4">Дальше 📅</a>
   </div>
-  <div class="screen card" id="door3-walk">
-    <div class="tag">Выбор зафиксирован</div>
-    <h2>Прогулка, отличено 🚶‍♀️</h2>
-    <div class="content">Записал. Прогулка — это тоже кальян, только на свежем воздухе. Шучу. Может быть.</div>
-    <a class="btn" href="#door4">Дальше 📅</a>
-  </div>
+
+  <!-- Свободный формат -->
   <div class="screen card" id="door3-custom">
     <div class="tag">Свободный формат ✍️</div>
     <h2>Окей, твоя очередь</h2>
     <div class="content">
       Напиши, куда хочешь — Максим открыт для предложений (почти).<br>
-      <span class="rose">Заполни и скинь скрин этого экрана вместе с финальным.</span>
+      <span class="rose">Твой вариант попадёт в финальную карточку — просто допиши его в поле ниже.</span>
     </div>
     <textarea class="custom-input" rows="3" placeholder="Например: каток ⛸️ (мы же помним про каток)..."></textarea>
     <a class="btn" href="#door4">Готово, дальше 📅</a>
     <a class="btn ghost" href="#door3">Вернуться к выбору</a>
   </div>
 
-  <!-- Окошко 4: когда свободна -->
+  <!-- Окошко 4: когда свободна (выбор запоминается) -->
   <div class="screen card" id="door4">
     <div class="tag">Окошко 4 · Пт</div>
     <h2>Когда ты свободна? 📅</h2>
-    <div class="content">Отвечай честно. От этого зависит логистика очень важного мероприятия.</div>
-    <a class="btn rose-btn" href="#door5">Во вторник</a>
-    <a class="btn rose-btn" href="#door5">В среду (но ты же на складроме 🧗‍♀️)</a>
-    <a class="btn rose-btn" href="#door5">В четверг</a>
-    <a class="btn rose-btn" href="#door5">В пятницу</a>
-    <a class="btn rose-btn" href="#door5">В воскресенье</a>
+    <div class="content">Тапни по дню — он подсветится. Потом жми «Дальше».</div>
+    <label class="btn rose-btn opt-label" for="day-tue">Во вторник</label>
+    <label class="btn rose-btn opt-label" for="day-wed">В среду (но ты же на складроме 🧗‍♀️)</label>
+    <label class="btn rose-btn opt-label" for="day-thu">В четверг</label>
+    <label class="btn rose-btn opt-label" for="day-fri">В пятницу</label>
+    <label class="btn rose-btn opt-label" for="day-sun">В воскресенье</label>
+    <a class="btn" href="#door5">Дальше 🎬</a>
     <a class="btn ghost" href="#think">Я подумаю 🤔</a>
   </div>
   <div class="screen card" id="think">
@@ -272,35 +356,58 @@
     <a class="btn" href="#door4">Вернуться к выбору</a>
   </div>
 
-  <!-- Окошко 5: кино или ужин -->
+  <!-- Окошко 5: кино или ужин (выбор запоминается) -->
   <div class="screen card" id="door5">
     <div class="tag">Окошко 5 · Сб</div>
     <h2>Кино или ужин? 🎬</h2>
-    <div class="content">Второй важный выбор. Можно и то и то, но кнопка одна — выбирай, что важнее.</div>
-    <a class="btn rose-btn" href="#door6">Кино 🍿</a>
-    <a class="btn rose-btn" href="#door6">Ужин 🍝</a>
-    <a class="btn ghost" href="#trap5">Я не голодная и всё видела</a>
-  </div>
-  <div class="screen card" id="trap5">
-    <div class="tag">Ошибка 403</div>
-    <h2>Отказ недоступен 😏</h2>
-    <div class="content">
-      «Не голодная» — не аргумент. Кино не требует голода.<br><br>
-      <span class="rose">Возвращайся и выбирай.</span>
-    </div>
-    <a class="btn" href="#door5">Ладно, вернусь к выбору</a>
+    <div class="content">Тапни по варианту — он подсветится. Потом жми «Дальше».</div>
+    <label class="btn rose-btn opt-label" for="extra-cinema">Кино 🍿</label>
+    <label class="btn rose-btn opt-label" for="extra-dinner">Ужин 🍝</label>
+    <a class="btn" href="#door6">К финалу ❤️</a>
   </div>
 
-  <!-- Окошко 6: финал -->
+  <!-- Окошко 6: ФИНАЛ — всё выбранное в одной карточке -->
   <div class="screen" id="door6">
     <div class="card">
       <div class="tag">Окошко 6 · Вс</div>
       <div class="final-card">
         <div class="badge">Свидание подтверждено ✅</div>
         <h2>Аня, ты согласилась ❤️</h2>
+
+        <div class="detail">
+          <span class="label">День</span>
+          <span class="value">
+            <span class="final-val fv-day-tue">Вторник</span>
+            <span class="final-val fv-day-wed">Среда</span>
+            <span class="final-val fv-day-thu">Четверг</span>
+            <span class="final-val fv-day-fri">Пятница</span>
+            <span class="final-val fv-day-sun">Воскресенье</span>
+            <span class="final-val fv-day-none">выбери в окошке 4 😉</span>
+          </span>
+        </div>
+
+        <div class="detail">
+          <span class="label">Куда идем</span>
+          <span class="value">
+            <span class="final-val fv-act-kalyan">Кальян 💨</span>
+            <span class="final-val fv-act-walk">Прогулка 🚶‍♀️</span>
+            <span class="final-val fv-act-custom">свой вариант ✍️ (см. скрин окошка 3)</span>
+            <span class="final-val fv-act-none">выбери в окошке 3 😉</span>
+          </span>
+        </div>
+
+        <div class="detail">
+          <span class="label">Бонус</span>
+          <span class="value">
+            <span class="final-val fv-extra-cinema">Кино 🍿</span>
+            <span class="final-val fv-extra-dinner">Ужин 🍝</span>
+            <span class="final-val fv-extra-none">выбери в окошке 5 😉</span>
+          </span>
+        </div>
+
         <div class="note">
-          День и программу ты выбрала сама — <strong>Максим всё запомнил</strong>.<br><br>
-          Скинь этот скрин Максиму — <strong>это юридически обязывающий документ</strong>.<br>
+          Один скрин — и Максим всё знает.<br>
+          Скинь его в телегу — <strong>это юридически обязывающий документ</strong>.<br>
           Отменить нельзя. Динамить бесполезно. Система не предусматривает кнопку «нет» ❤️
         </div>
       </div>
@@ -312,6 +419,7 @@
   <footer>
     <p>Сделано с заботой (которую ты, конечно, продинамивишь) ❤️</p>
   </footer>
+</div>
 </div>
 </body>
 </html>
