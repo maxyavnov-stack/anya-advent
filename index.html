@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1220">
+<title>Адвент-календарь для Ани ❤️</title>
+<style>
+  :root {
+    --bg: #0d1220;
+    --card: #151c30;
+    --card-border: #2a3350;
+    --gold: #f5b942;
+    --rose: #f4a7b9;
+    --text: #e8ecf5;
+    --muted: #8b93a8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(ellipse at top, #1a2340 0%, var(--bg) 65%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .container { max-width: 480px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 {
+    font-size: 26px; font-weight: 700;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  header p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  /* ===== Навигация по якорям (без JS) ===== */
+  .screen { display: none; }
+  .screen:target { display: block; }
+  #home:target ~ .grid-home { display: grid; }
+  .grid-home { display: none; }
+
+  /* Сетка окошек */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .door {
+    height: 110px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, var(--card), #1a2340);
+    border: 1px solid var(--card-border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-decoration: none;
+  }
+  .door .num { font-size: 30px; font-weight: 800; color: var(--gold); line-height: 1; }
+  .door .day { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+  .door.next {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(245,185,66,.25);
+  }
+  .door.dim { opacity: .45; }
+
+  /* Карточки-экраны */
+  .card {
+    background: linear-gradient(160deg, #1a2340, #12182c);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 28px 22px;
+    text-align: center;
+    margin-top: 12px;
+  }
+  .card .tag {
+    font-size: 12px; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 10px;
+  }
+  .card h2 { font-size: 20px; margin-bottom: 12px; line-height: 1.35; }
+  .card .content { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+  .card .content strong { color: var(--text); }
+  .card .content .gold { color: var(--gold); }
+  .card .content .rose { color: var(--rose); }
+
+  .btn {
+    display: block;
+    padding: 13px 26px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px; font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    background: linear-gradient(90deg, var(--gold), #e09a2f);
+    color: #1a1205;
+    margin: 10px 0;
+  }
+  .btn.rose-btn {
+    background: linear-gradient(90deg, var(--rose), #e88ba0);
+    color: #2a0f18;
+  }
+  .btn.ghost {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+  }
+
+  /* «Думаем...» — CSS-анимация точек */
+  .thinking-dots span {
+    display: inline-block;
+    animation: blink 1.4s infinite;
+    font-size: 28px;
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: .2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+
+  /* Финальная карточка */
+  .final-card {
+    background: linear-gradient(160deg, #1e2848, #141b30);
+    border: 1px solid rgba(245,185,66,.5);
+    border-radius: 20px;
+    padding: 30px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-card::before {
+    content: '❤';
+    position: absolute; top: -20px; right: -14px;
+    font-size: 120px; color: rgba(244,167,185,.08);
+    transform: rotate(15deg);
+  }
+  .final-card .badge {
+    display: inline-block;
+    background: rgba(245,185,66,.15);
+    color: var(--gold);
+    border: 1px solid rgba(245,185,66,.4);
+    padding: 5px 14px; border-radius: 20px;
+    font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .final-card h2 { font-size: 24px; margin-bottom: 16px; }
+  .final-card .note {
+    margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
+
+  footer {
+    text-align: center; margin-top: 26px;
+    font-size: 12px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Адвент-календарь для Ани</h1>
+    <p>6 окошек. 6 шагов. Один очень важный вопрос в конце.<br>Открыть можно только по порядку ❤️</p>
+  </header>
+
+  <!-- ГЛАВНАЯ: сетка окошек (видна по умолчанию и на #home) -->
+  <div class="grid grid-home" id="home">
+    <a class="door next" href="#door1"><span class="num">1</span><span class="day">Вт</span></a>
+    <a class="door dim" href="#door1"><span class="num">2</span><span class="day">Ср</span></a>
+    <a class="door dim" href="#door1"><span class="num">3</span><span class="day">Чт</span></a>
+    <a class="door dim" href="#door1"><span class="num">4</span><span class="day">Пт</span></a>
+    <a class="door dim" href="#door1"><span class="num">5</span><span class="day">Сб</span></a>
+    <a class="door dim" href="#door1"><span class="num">6</span><span class="day">Вс</span></a>
+  </div>
+
+  <!-- Окошко 1: комплимент -->
+  <div class="screen card" id="door1">
+    <div class="tag">Окошко 1 · Вт</div>
+    <h2>Привет, Аня 💌</h2>
+    <div class="content">
+      Первое окошко открывается просто так — без вопросов и условий.<br><br>
+      Просто чтобы сказать: <strong>ты классная</strong>. И это <span class="gold">не факт</span>, что я преувеличиваю — это факт.
+    </div>
+    <a class="btn" href="#door2">Дальше ❤️</a>
+  </div>
+
+  <!-- Окошко 2: мем -->
+  <div class="screen card" id="door2">
+    <div class="tag">Окошко 2 · Ср</div>
+    <h2>⚡ Динамо детектед</h2>
+    <div class="content">
+      Это окошко открывается, <strong>даже если ты подумала «я подумаю»</strong>.<br><br>
+      В ноябре я уже пытался — меня тогда заигнорили и задинамили 😔<br>
+      Так что теперь динамить давайте не будем, договорились? 😏<br><br>
+      И на будущее: у нас ещё <strong>каток не освоен</strong>. Я помню, что каток был и должен быть ⛸️
+    </div>
+    <a class="btn" href="#door3">Так и быть, дальше</a>
+  </div>
+
+  <!-- Окошко 3: кальян или прогулка -->
+  <div class="screen card" id="door3">
+    <div class="tag">Окошко 3 · Чт</div>
+    <h2>Что делаем? 💨</h2>
+    <div class="content">Выбирай. Это безопасно. Наверное.</div>
+    <a class="btn rose-btn" href="#door3-kalyan">Кальян курить когда идем 😏</a>
+    <a class="btn rose-btn" href="#door3-walk">Прогулка 🚶‍♀️</a>
+    <a class="btn ghost" href="#trap3">Ничего из этого</a>
+  </div>
+  <div class="screen card" id="door3-kalyan">
+    <div class="tag">Выбор зафиксирован</div>
+    <h2>Кальян, отличено 💨</h2>
+    <div class="content">Записал. Изменить решение можно только в пользу ещё одного кальяна.</div>
+    <a class="btn" href="#door4">Дальше 📅</a>
+  </div>
+  <div class="screen card" id="door3-walk">
+    <div class="tag">Выбор зафиксирован</div>
+    <h2>Прогулка, отличено 🚶‍♀️</h2>
+    <div class="content">Записал. Прогулка — это тоже кальян, только на свежем воздухе. Шучу. Может быть.</div>
+    <a class="btn" href="#door4">Дальше 📅</a>
+  </div>
+  <div class="screen card" id="trap3">
+    <div class="tag">Ошибка 403</div>
+    <h2>Отказ недоступен 😏</h2>
+    <div class="content">
+      Кнопка «Ничего из этого» попыталась убежать, но без JavaScript ей некуда бежать.<br><br>
+      <span class="rose">Вариант один — вернуться и выбрать что-то.</span>
+    </div>
+    <a class="btn" href="#door3">Ладно, вернусь к выбору</a>
+  </div>
+
+  <!-- Окошко 4: когда свободна -->
+  <div class="screen card" id="door4">
+    <div class="tag">Окошко 4 · Пт</div>
+    <h2>Когда ты свободна? 📅</h2>
+    <div class="content">Отвечай честно. От этого зависит логистика очень важного мероприятия.</div>
+    <a class="btn rose-btn" href="#door5">Во вторник</a>
+    <a class="btn rose-btn" href="#door5">В среду (но ты же на складроме 🧗‍♀️)</a>
+    <a class="btn rose-btn" href="#door5">В четверг</a>
+    <a class="btn rose-btn" href="#door5">В пятницу</a>
+    <a class="btn rose-btn" href="#door5">В воскресенье</a>
+    <a class="btn ghost" href="#think">Я подумаю 🤔</a>
+  </div>
+  <div class="screen card" id="think">
+    <div class="tag">Обработка ответа</div>
+    <h2>Думаем... 🤔</h2>
+    <div class="content">
+      <span class="thinking-dots"><span>•</span><span>•</span><span>•</span></span><br><br>
+      Анализируем ответ «я подумаю»...<br>
+      <span class="gold">Динамо-детектор сработал.</span> Возврат к выбору — кнопкой ниже.
+    </div>
+    <a class="btn" href="#door4">Вернуться к выбору</a>
+  </div>
+
+  <!-- Окошко 5: кино или ужин -->
+  <div class="screen card" id="door5">
+    <div class="tag">Окошко 5 · Сб</div>
+    <h2>Кино или ужин? 🎬</h2>
+    <div class="content">Второй важный выбор. Можно и то и то, но кнопка одна — выбирай, что важнее.</div>
+    <a class="btn rose-btn" href="#door6">Кино 🍿</a>
+    <a class="btn rose-btn" href="#door6">Ужин 🍝</a>
+    <a class="btn ghost" href="#trap5">Я не голодная и всё видела</a>
+  </div>
+  <div class="screen card" id="trap5">
+    <div class="tag">Ошибка 403</div>
+    <h2>Отказ недоступен 😏</h2>
+    <div class="content">
+      «Не голодная» — не аргумент. Кино не требует голода.<br><br>
+      <span class="rose">Возвращайся и выбирай.</span>
+    </div>
+    <a class="btn" href="#door5">Ладно, вернусь к выбору</a>
+  </div>
+
+  <!-- Окошко 6: финал -->
+  <div class="screen" id="door6">
+    <div class="card">
+      <div class="tag">Окошко 6 · Вс</div>
+      <div class="final-card">
+        <div class="badge">Свидание подтверждено ✅</div>
+        <h2>Аня, ты согласилась ❤️</h2>
+        <div class="note">
+          День и программу ты выбрала сама — <strong>Максим всё запомнил</strong>.<br><br>
+          Скинь этот скрин Максиму — <strong>это юридически обязывающий документ</strong>.<br>
+          Отменить нельзя. Динамить бесполезно. Система не предусматривает кнопку «нет» ❤️
+        </div>
+      </div>
+      <br>
+      <a class="btn" href="#home">Скринить и скинуть Максиму 📸</a>
+    </div>
+  </div>
+
+  <footer>
+    <p>Сделано с заботой (которую ты, конечно, продинамивишь) ❤️</p>
+  </footer>
+</div>
+</body>
+</html>
