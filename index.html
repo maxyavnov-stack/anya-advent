@@ -310,7 +310,7 @@
     <div class="hint">1) Тапни по варианту — он станет золотым ✓<br>2) Нажми «Дальше». Передумать можно в любой момент.</div>
     <label class="btn rose-btn opt-label" for="act-kalyan">Кальян курить когда идем 😏</label>
     <label class="btn rose-btn opt-label" for="act-walk">Прогулка 🚶‍♀️</label>
-    <label class="btn ghost opt-label" for="act-custom">Ничего из этого — напишу сама</label>
+    <a class="btn ghost" href="#door3-custom">Ничего из этого — напишу сама ✍️</a>
     <a class="btn" href="#door4">Дальше 📅</a>
   </div>
 
@@ -319,10 +319,11 @@
     <div class="tag">Свободный формат ✍️</div>
     <h2>Окей, твоя очередь</h2>
     <div class="content">
-      Напиши, куда хочешь — Максим открыт для предложений (почти).<br>
-      <span class="rose">Твой вариант попадёт в финальную карточку — просто допиши его в поле ниже.</span>
+      Напиши, <strong>что делаем и куда идем</strong> — Максим открыт для предложений (почти).<br>
+      <span class="rose">Впиши вариант в поле ниже — он автоматически попадёт в финальную карточку.</span>
     </div>
-    <textarea class="custom-input" rows="3" placeholder="Например: каток ⛸️ (мы же помним про каток)..."></textarea>
+    <textarea class="custom-input" id="custom-text" rows="3" placeholder="Например: каток ⛸️ или что угодно..."></textarea>
+    <label class="btn rose-btn opt-label" for="act-custom">Выбрать мой вариант ✓</label>
     <a class="btn" href="#door4">Готово, дальше 📅</a>
     <a class="btn ghost" href="#door3">Вернуться к выбору</a>
   </div>
@@ -386,7 +387,7 @@
           <span class="value">
             <span class="final-val fv-act-kalyan">Кальян 💨</span>
             <span class="final-val fv-act-walk">Прогулка 🚶‍♀️</span>
-            <span class="final-val fv-act-custom">свой вариант ✍️ (см. скрин окошка 3)</span>
+            <span class="final-val fv-act-custom" id="fv-custom-text">свой вариант ✍️</span>
             <span class="final-val fv-act-none">выбери в окошке 3 😉</span>
           </span>
         </div>
@@ -416,5 +417,17 @@
   </footer>
 </div>
 </div>
+<script>
+  // Перенос текста из поля «свой вариант» в финальную карточку
+  var customText = document.getElementById('custom-text');
+  var fvCustom = document.getElementById('fv-custom-text');
+  function syncCustom() {
+    var t = customText.value.trim();
+    fvCustom.textContent = t ? t + ' ✍️' : 'свой вариант ✍️';
+  }
+  customText.addEventListener('input', syncCustom);
+  customText.addEventListener('change', syncCustom);
+  syncCustom();
+</script>
 </body>
 </html>
