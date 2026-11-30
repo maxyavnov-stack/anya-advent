@@ -118,6 +118,61 @@
     color: var(--muted);
   }
 
+  /* «Дальше» неактивна, пока вариант не выбран */
+  .btn.proceed {
+    background: #232b42;
+    color: #5a6379;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+  }
+  .btn.proceed::after {
+    content: ' (сначала выбери вариант выше)';
+    font-size: 11px;
+    font-weight: 400;
+    opacity: .8;
+  }
+  /* окошко 3: активна, когда выбрана активность */
+  #act-kalyan:checked  ~ .wrap #door3 .btn.proceed,
+  #act-walk:checked     ~ .wrap #door3 .btn.proceed,
+  #act-custom:checked    ~ .wrap #door3 .btn.proceed,
+  #act-custom:checked    ~ .wrap #door3-custom .btn.proceed {
+    background: linear-gradient(90deg, var(--gold), #e09a2f);
+    color: #1a1205;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  #act-kalyan:checked  ~ .wrap #door3 .btn.proceed::after,
+  #act-walk:checked     ~ .wrap #door3 .btn.proceed::after,
+  #act-custom:checked    ~ .wrap #door3 .btn.proceed::after,
+  #act-custom:checked    ~ .wrap #door3-custom .btn.proceed::after { content: ''; }
+  /* окошко 4: активна, когда выбран день */
+  #day-tue:checked ~ .wrap #door4 .btn.proceed,
+  #day-wed:checked ~ .wrap #door4 .btn.proceed,
+  #day-thu:checked ~ .wrap #door4 .btn.proceed,
+  #day-fri:checked ~ .wrap #door4 .btn.proceed,
+  #day-sun:checked ~ .wrap #door4 .btn.proceed {
+    background: linear-gradient(90deg, var(--gold), #e09a2f);
+    color: #1a1205;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  #day-tue:checked ~ .wrap #door4 .btn.proceed::after,
+  #day-wed:checked ~ .wrap #door4 .btn.proceed::after,
+  #day-thu:checked ~ .wrap #door4 .btn.proceed::after,
+  #day-fri:checked ~ .wrap #door4 .btn.proceed::after,
+  #day-sun:checked ~ .wrap #door4 .btn.proceed::after { content: ''; }
+  /* окошко 5: активна, когда выбран бонус */
+  #extra-cinema:checked ~ .wrap #door5 .btn.proceed,
+  #extra-dinner:checked  ~ .wrap #door5 .btn.proceed {
+    background: linear-gradient(90deg, var(--gold), #e09a2f);
+    color: #1a1205;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  #extra-cinema:checked ~ .wrap #door5 .btn.proceed::after,
+  #extra-dinner:checked  ~ .wrap #door5 .btn.proceed::after { content: ''; }
+
   /* ===== Выбранный вариант: золотой + галочка ===== */
   .opt-label { position: relative; }
   #act-kalyan:checked   ~ .wrap label[for="act-kalyan"],
@@ -311,7 +366,7 @@
     <label class="btn rose-btn opt-label" for="act-kalyan">Кальян курить когда идем 😏</label>
     <label class="btn rose-btn opt-label" for="act-walk">Прогулка 🚶‍♀️</label>
     <a class="btn ghost" href="#door3-custom">Ничего из этого — напишу сама ✍️</a>
-    <a class="btn" href="#door4">Дальше 📅</a>
+    <a class="btn proceed" href="#door4">Дальше 📅</a>
   </div>
 
   <!-- Свободный формат -->
@@ -324,7 +379,7 @@
     </div>
     <textarea class="custom-input" id="custom-text" rows="3" placeholder="Например: каток ⛸️ или что угодно..."></textarea>
     <label class="btn rose-btn opt-label" for="act-custom">Выбрать мой вариант ✓</label>
-    <a class="btn" href="#door4">Готово, дальше 📅</a>
+    <a class="btn proceed" href="#door4">Готово, дальше 📅</a>
     <a class="btn ghost" href="#door3">Вернуться к выбору</a>
   </div>
 
@@ -338,7 +393,7 @@
     <label class="btn rose-btn opt-label" for="day-thu">В четверг</label>
     <label class="btn rose-btn opt-label" for="day-fri">В пятницу</label>
     <label class="btn rose-btn opt-label" for="day-sun">В воскресенье</label>
-    <a class="btn" href="#door5">Дальше 🎬</a>
+    <a class="btn proceed" href="#door5">Дальше 🎬</a>
     <a class="btn ghost" href="#think">Я подумаю 🤔</a>
   </div>
   <div class="screen card" id="think">
@@ -359,7 +414,7 @@
     <div class="hint">1) Тапни по варианту — он станет золотым ✓<br>2) Нажми «К финалу». Передумать можно в любой момент.</div>
     <label class="btn rose-btn opt-label" for="extra-cinema">Кино 🍿</label>
     <label class="btn rose-btn opt-label" for="extra-dinner">Ужин 🍝</label>
-    <a class="btn" href="#door6">К финалу ❤️</a>
+    <a class="btn proceed" href="#door6">К финалу ❤️</a>
   </div>
 
   <!-- Окошко 6: ФИНАЛ — всё выбранное в одной карточке -->
