@@ -46,16 +46,10 @@
   /* ===== Навигация по якорям ===== */
   .screen { display: none; }
   .screen:target { display: block; }
+  /* сетка видна по умолчанию; прячем её, когда открыт любой экран */
   .grid-home { display: grid; }
-  .grid-home:not(:target) { }
-  /* прячем сетку, когда открыт любой экран */
   .grid-home:has(~ .screen:target) { display: none; }
-  /* запасной вариант для старых браузеров: сетка видна только на #home */
-  @supports not selector(:has(*)) {
-    .grid-home { display: none; }
-    #home:target { display: grid; }
-  }
-  #home { display: none; }
+  /* на #home сетка показывается всегда */
   #home:target { display: grid; }
 
   /* Сетка окошек */
