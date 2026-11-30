@@ -40,23 +40,19 @@
   }
   header p { color: var(--muted); font-size: 14px; line-height: 1.5; }
 
-  /* ===== Скрытые radio для запоминания выбора (чистый CSS, без JS) ===== */
+  /* Скрытые radio: запоминают выбор (чистый CSS, без JS) */
   .choice-input { position: absolute; opacity: 0; pointer-events: none; }
 
-  /* ===== Навигация по якорям ===== */
+  /* Экраны открываются по якорю, сетка окошек всегда видна сверху */
   .screen { display: none; }
   .screen:target { display: block; }
-  /* сетка видна по умолчанию; прячем её, когда открыт любой экран */
-  .grid-home { display: grid; }
-  .grid-home:has(~ .screen:target) { display: none; }
-  /* на #home сетка показывается всегда */
-  #home:target { display: grid; }
 
   /* Сетка окошек */
   .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
+    margin-bottom: 16px;
   }
   .door {
     height: 110px;
@@ -94,6 +90,10 @@
   .card .content strong { color: var(--text); }
   .card .content .gold { color: var(--gold); }
   .card .content .rose { color: var(--rose); }
+  .card .hint {
+    font-size: 13px; color: var(--rose);
+    margin-bottom: 14px;
+  }
 
   .btn {
     display: block;
@@ -117,35 +117,37 @@
     border: 1px solid var(--card-border);
     color: var(--muted);
   }
-  /* выбранный вариант подсвечивается */
-  .choice-input:checked ~ .wrap .opt-label[for="act-kalyan"],
-  .choice-input:checked ~ .wrap .opt-label[for="act-walk"],
-  .choice-input:checked ~ .wrap .opt-label[for="act-custom"],
-  .choice-input:checked ~ .wrap .opt-label[for="day-tue"],
-  .choice-input:checked ~ .wrap .opt-label[for="day-wed"],
-  .choice-input:checked ~ .wrap .opt-label[for="day-thu"],
-  .choice-input:checked ~ .wrap .opt-label[for="day-fri"],
-  .choice-input:checked ~ .wrap .opt-label[for="day-sun"],
-  .choice-input:checked ~ .wrap .opt-label[for="extra-cinema"],
-  .choice-input:checked ~ .wrap .opt-label[for="extra-dinner"] {
-    border-color: var(--gold);
-    box-shadow: 0 0 14px rgba(245,185,66,.35);
-  }
-  #act-kalyan:checked ~ .wrap .opt-label[for="act-kalyan"],
-  #act-walk:checked ~ .wrap .opt-label[for="act-walk"],
-  #act-custom:checked ~ .wrap .opt-label[for="act-custom"],
-  #day-tue:checked ~ .wrap .opt-label[for="day-tue"],
-  #day-wed:checked ~ .wrap .opt-label[for="day-wed"],
-  #day-thu:checked ~ .wrap .opt-label[for="day-thu"],
-  #day-fri:checked ~ .wrap .opt-label[for="day-fri"],
-  #day-sun:checked ~ .wrap .opt-label[for="day-sun"],
-  #extra-cinema:checked ~ .wrap .opt-label[for="extra-cinema"],
-  #extra-dinner:checked ~ .wrap .opt-label[for="extra-dinner"] {
+
+  /* ===== Выбранный вариант: золотой + галочка ===== */
+  .opt-label { position: relative; }
+  #act-kalyan:checked   ~ .wrap label[for="act-kalyan"],
+  #act-walk:checked      ~ .wrap label[for="act-walk"],
+  #act-custom:checked     ~ .wrap label[for="act-custom"],
+  #day-tue:checked       ~ .wrap label[for="day-tue"],
+  #day-wed:checked       ~ .wrap label[for="day-wed"],
+  #day-thu:checked       ~ .wrap label[for="day-thu"],
+  #day-fri:checked       ~ .wrap label[for="day-fri"],
+  #day-sun:checked       ~ .wrap label[for="day-sun"],
+  #extra-cinema:checked  ~ .wrap label[for="extra-cinema"],
+  #extra-dinner:checked  ~ .wrap label[for="extra-dinner"] {
     background: linear-gradient(90deg, var(--gold), #e09a2f);
     color: #1a1205;
     border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(245,185,66,.4);
   }
-  .opt-label { display: block; }
+  #act-kalyan:checked   ~ .wrap label[for="act-kalyan"]::after,
+  #act-walk:checked      ~ .wrap label[for="act-walk"]::after,
+  #act-custom:checked     ~ .wrap label[for="act-custom"]::after,
+  #day-tue:checked       ~ .wrap label[for="day-tue"]::after,
+  #day-wed:checked       ~ .wrap label[for="day-wed"]::after,
+  #day-thu:checked       ~ .wrap label[for="day-thu"]::after,
+  #day-fri:checked       ~ .wrap label[for="day-fri"]::after,
+  #day-sun:checked       ~ .wrap label[for="day-sun"]::after,
+  #extra-cinema:checked  ~ .wrap label[for="extra-cinema"]::after,
+  #extra-dinner:checked  ~ .wrap label[for="extra-dinner"]::after {
+    content: ' ✓ ВЫБРАНО';
+    font-weight: 800;
+  }
 
   /* «Думаем...» */
   .thinking-dots span {
@@ -214,7 +216,7 @@
     margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.6;
   }
 
-  /* ===== Магия финала: показываем только выбранные значения ===== */
+  /* ===== Финал: показываем только выбранные значения ===== */
   .final-val { display: none; }
   #act-kalyan:checked  ~ .wrap .fv-act-kalyan,
   #act-walk:checked     ~ .wrap .fv-act-walk,
@@ -227,7 +229,6 @@
   #extra-cinema:checked  ~ .wrap .fv-extra-cinema,
   #extra-dinner:checked  ~ .wrap .fv-extra-dinner { display: inline; }
 
-  /* если день не выбран — показываем заглушку */
   .fv-day-none { display: inline; }
   #day-tue:checked ~ .wrap .fv-day-none,
   #day-wed:checked ~ .wrap .fv-day-none,
@@ -265,17 +266,17 @@
 <div class="container">
   <header>
     <h1>Адвент-календарь для Ани</h1>
-    <p>6 окошек. 6 шагов. Один очень важный вопрос в конце.<br>Открыть можно только по порядку ❤️</p>
+    <p>6 окошек. 6 шагов. Один очень важный вопрос в конце ❤️</p>
   </header>
 
-  <!-- ГЛАВНАЯ: сетка окошек -->
-  <div class="grid grid-home" id="home">
+  <!-- Сетка окошек: всегда видна, карточки открываются под ней -->
+  <div class="grid">
     <a class="door next" href="#door1"><span class="num">1</span><span class="day">Вт</span></a>
-    <a class="door dim" href="#door1"><span class="num">2</span><span class="day">Ср</span></a>
-    <a class="door dim" href="#door1"><span class="num">3</span><span class="day">Чт</span></a>
-    <a class="door dim" href="#door1"><span class="num">4</span><span class="day">Пт</span></a>
-    <a class="door dim" href="#door1"><span class="num">5</span><span class="day">Сб</span></a>
-    <a class="door dim" href="#door1"><span class="num">6</span><span class="day">Вс</span></a>
+    <a class="door dim" href="#door2"><span class="num">2</span><span class="day">Ср</span></a>
+    <a class="door dim" href="#door3"><span class="num">3</span><span class="day">Чт</span></a>
+    <a class="door dim" href="#door4"><span class="num">4</span><span class="day">Пт</span></a>
+    <a class="door dim" href="#door5"><span class="num">5</span><span class="day">Сб</span></a>
+    <a class="door dim" href="#door6"><span class="num">6</span><span class="day">Вс</span></a>
   </div>
 
   <!-- Окошко 1: комплимент -->
@@ -302,11 +303,11 @@
     <a class="btn" href="#door3">Так и быть, дальше</a>
   </div>
 
-  <!-- Окошко 3: что делаем (выбор запоминается) -->
+  <!-- Окошко 3: что делаем -->
   <div class="screen card" id="door3">
     <div class="tag">Окошко 3 · Чт</div>
     <h2>Что делаем? 💨</h2>
-    <div class="content">Тапни по варианту — он подсветится. Потом жми «Дальше».</div>
+    <div class="hint">1) Тапни по варианту — он станет золотым ✓<br>2) Нажми «Дальше». Передумать можно в любой момент.</div>
     <label class="btn rose-btn opt-label" for="act-kalyan">Кальян курить когда идем 😏</label>
     <label class="btn rose-btn opt-label" for="act-walk">Прогулка 🚶‍♀️</label>
     <label class="btn ghost opt-label" for="act-custom">Ничего из этого — напишу сама</label>
@@ -326,11 +327,11 @@
     <a class="btn ghost" href="#door3">Вернуться к выбору</a>
   </div>
 
-  <!-- Окошко 4: когда свободна (выбор запоминается) -->
+  <!-- Окошко 4: когда свободна -->
   <div class="screen card" id="door4">
     <div class="tag">Окошко 4 · Пт</div>
     <h2>Когда ты свободна? 📅</h2>
-    <div class="content">Тапни по дню — он подсветится. Потом жми «Дальше».</div>
+    <div class="hint">1) Тапни по дню — он станет золотым ✓<br>2) Нажми «Дальше». Передумать можно в любой момент.</div>
     <label class="btn rose-btn opt-label" for="day-tue">Во вторник</label>
     <label class="btn rose-btn opt-label" for="day-wed">В среду (но ты же на складроме 🧗‍♀️)</label>
     <label class="btn rose-btn opt-label" for="day-thu">В четверг</label>
@@ -350,11 +351,11 @@
     <a class="btn" href="#door4">Вернуться к выбору</a>
   </div>
 
-  <!-- Окошко 5: кино или ужин (выбор запоминается) -->
+  <!-- Окошко 5: кино или ужин -->
   <div class="screen card" id="door5">
     <div class="tag">Окошко 5 · Сб</div>
     <h2>Кино или ужин? 🎬</h2>
-    <div class="content">Тапни по варианту — он подсветится. Потом жми «Дальше».</div>
+    <div class="hint">1) Тапни по варианту — он станет золотым ✓<br>2) Нажми «К финалу». Передумать можно в любой момент.</div>
     <label class="btn rose-btn opt-label" for="extra-cinema">Кино 🍿</label>
     <label class="btn rose-btn opt-label" for="extra-dinner">Ужин 🍝</label>
     <a class="btn" href="#door6">К финалу ❤️</a>
@@ -406,7 +407,7 @@
         </div>
       </div>
       <br>
-      <a class="btn" href="#home">Скринить и скинуть Максиму 📸</a>
+      <a class="btn" href="#door6">📸 Скринить и скинуть Максиму</a>
     </div>
   </div>
 
