@@ -111,6 +111,24 @@
     color: var(--muted);
   }
 
+  .custom-input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,.05);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    margin: 8px 0 4px;
+    resize: vertical;
+  }
+  .custom-input::placeholder { color: var(--muted); opacity: .6; }
+  .custom-input:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
   /* «Думаем...» — CSS-анимация точек */
   .thinking-dots span {
     display: inline-block;
@@ -205,7 +223,7 @@
     <div class="content">Выбирай. Это безопасно. Наверное.</div>
     <a class="btn rose-btn" href="#door3-kalyan">Кальян курить когда идем 😏</a>
     <a class="btn rose-btn" href="#door3-walk">Прогулка 🚶‍♀️</a>
-    <a class="btn ghost" href="#trap3">Ничего из этого</a>
+    <a class="btn ghost" href="#door3-custom">Ничего из этого — напишу сама</a>
   </div>
   <div class="screen card" id="door3-kalyan">
     <div class="tag">Выбор зафиксирован</div>
@@ -219,14 +237,16 @@
     <div class="content">Записал. Прогулка — это тоже кальян, только на свежем воздухе. Шучу. Может быть.</div>
     <a class="btn" href="#door4">Дальше 📅</a>
   </div>
-  <div class="screen card" id="trap3">
-    <div class="tag">Ошибка 403</div>
-    <h2>Отказ недоступен 😏</h2>
+  <div class="screen card" id="door3-custom">
+    <div class="tag">Свободный формат ✍️</div>
+    <h2>Окей, твоя очередь</h2>
     <div class="content">
-      Кнопка «Ничего из этого» попыталась убежать, но без JavaScript ей некуда бежать.<br><br>
-      <span class="rose">Вариант один — вернуться и выбрать что-то.</span>
+      Напиши, куда хочешь — Максим открыт для предложений (почти).<br>
+      <span class="rose">Заполни и скинь скрин этого экрана вместе с финальным.</span>
     </div>
-    <a class="btn" href="#door3">Ладно, вернусь к выбору</a>
+    <textarea class="custom-input" rows="3" placeholder="Например: каток ⛸️ (мы же помним про каток)..."></textarea>
+    <a class="btn" href="#door4">Готово, дальше 📅</a>
+    <a class="btn ghost" href="#door3">Вернуться к выбору</a>
   </div>
 
   <!-- Окошко 4: когда свободна -->
