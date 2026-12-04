@@ -107,6 +107,7 @@
     color: #1a1205;
     margin: 10px 0;
     cursor: pointer;
+    font-family: inherit;
   }
   .btn.rose-btn {
     background: linear-gradient(90deg, var(--rose), #e88ba0);
@@ -118,185 +119,98 @@
     color: var(--muted);
   }
 
-  /* «Дальше» неактивна, пока вариант не выбран */
-  .btn.proceed {
-    background: #232b42;
-    color: #5a6379;
-    cursor: not-allowed;
-    pointer-events: none;
-    box-shadow: none;
-  }
-  .btn.proceed::after {
-    content: ' (сначала выбери вариант выше)';
-    font-size: 11px;
-    font-weight: 400;
-    opacity: .8;
-  }
-  /* окошко 3: активна, когда выбрана активность */
-  #act-kalyan:checked  ~ .wrap #door3 .btn.proceed,
-  #act-walk:checked     ~ .wrap #door3 .btn.proceed,
-  #act-custom:checked    ~ .wrap #door3 .btn.proceed,
-  #act-custom:checked    ~ .wrap #door3-custom .btn.proceed {
-    background: linear-gradient(90deg, var(--gold), #e09a2f);
-    color: #1a1205;
-    cursor: pointer;
-    pointer-events: auto;
-  }
-  #act-kalyan:checked  ~ .wrap #door3 .btn.proceed::after,
-  #act-walk:checked     ~ .wrap #door3 .btn.proceed::after,
-  #act-custom:checked    ~ .wrap #door3 .btn.proceed::after,
-  #act-custom:checked    ~ .wrap #door3-custom .btn.proceed::after { content: ''; }
-  /* окошко 4: активна, когда выбран день */
-  #day-tue:checked ~ .wrap #door4 .btn.proceed,
-  #day-wed:checked ~ .wrap #door4 .btn.proceed,
-  #day-thu:checked ~ .wrap #door4 .btn.proceed,
-  #day-fri:checked ~ .wrap #door4 .btn.proceed,
-  #day-sun:checked ~ .wrap #door4 .btn.proceed {
-    background: linear-gradient(90deg, var(--gold), #e09a2f);
-    color: #1a1205;
-    cursor: pointer;
-    pointer-events: auto;
-  }
-  #day-tue:checked ~ .wrap #door4 .btn.proceed::after,
-  #day-wed:checked ~ .wrap #door4 .btn.proceed::after,
-  #day-thu:checked ~ .wrap #door4 .btn.proceed::after,
-  #day-fri:checked ~ .wrap #door4 .btn.proceed::after,
-  #day-sun:checked ~ .wrap #door4 .btn.proceed::after { content: ''; }
-  /* окошко 5: активна, когда выбран бонус */
-  #extra-cinema:checked ~ .wrap #door5 .btn.proceed,
-  #extra-dinner:checked  ~ .wrap #door5 .btn.proceed {
-    background: linear-gradient(90deg, var(--gold), #e09a2f);
-    color: #1a1205;
-    cursor: pointer;
-    pointer-events: auto;
-  }
-  #extra-cinema:checked ~ .wrap #door5 .btn.proceed::after,
-  #extra-dinner:checked  ~ .wrap #door5 .btn.proceed::after { content: ''; }
-
-  /* ===== Выбранный вариант: золотой + галочка ===== */
-  .opt-label { position: relative; }
-  #act-kalyan:checked   ~ .wrap label[for="act-kalyan"],
-  #act-walk:checked      ~ .wrap label[for="act-walk"],
-  #act-custom:checked     ~ .wrap label[for="act-custom"],
-  #day-tue:checked       ~ .wrap label[for="day-tue"],
-  #day-wed:checked       ~ .wrap label[for="day-wed"],
-  #day-thu:checked       ~ .wrap label[for="day-thu"],
-  #day-fri:checked       ~ .wrap label[for="day-fri"],
-  #day-sun:checked       ~ .wrap label[for="day-sun"],
-  #extra-cinema:checked  ~ .wrap label[for="extra-cinema"],
-  #extra-dinner:checked  ~ .wrap label[for="extra-dinner"] {
-    background: linear-gradient(90deg, var(--gold), #e09a2f);
-    color: #1a1205;
-    border-color: var(--gold);
-    box-shadow: 0 0 16px rgba(245,185,66,.4);
-  }
-  #act-kalyan:checked   ~ .wrap label[for="act-kalyan"]::after,
-  #act-walk:checked      ~ .wrap label[for="act-walk"]::after,
-  #act-custom:checked     ~ .wrap label[for="act-custom"]::after,
-  #day-tue:checked       ~ .wrap label[for="day-tue"]::after,
-  #day-wed:checked       ~ .wrap label[for="day-wed"]::after,
-  #day-thu:checked       ~ .wrap label[for="day-thu"]::after,
-  #day-fri:checked       ~ .wrap label[for="day-fri"]::after,
-  #day-sun:checked       ~ .wrap label[for="day-sun"]::after,
-  #extra-cinema:checked  ~ .wrap label[for="extra-cinema"]::after,
-  #extra-dinner:checked  ~ .wrap label[for="extra-dinner"]::after {
-    content: ' ✓ ВЫБРАНО';
-    font-weight: 800;
+  /* Подсветка выбранных radio-вариантов */
+  .opt-label { opacity: .55; transition: opacity .2s, box-shadow .2s; }
+  #act-kalyan:checked   ~ .wrap .opt-label[for="act-kalyan"],
+  #act-walk:checked     ~ .wrap .opt-label[for="act-walk"],
+  #act-custom:checked   ~ .wrap .opt-label[for="act-custom"],
+  #who-max:checked      ~ .wrap .opt-label[for="who-max"],
+  #who-anya:checked     ~ .wrap .opt-label[for="who-anya"],
+  #extra-cinema:checked  ~ .wrap .opt-label[for="extra-cinema"],
+  #extra-dinner:checked  ~ .wrap .opt-label[for="extra-dinner"] {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(245,185,66,.35);
   }
 
-  /* «Думаем...» */
-  .thinking-dots span {
+  /* Финальная карточка */
+  .final-card .badge {
     display: inline-block;
-    animation: blink 1.4s infinite;
-    font-size: 28px;
+    background: rgba(245,185,66,.12);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 12px; font-weight: 700;
+    padding: 6px 14px; border-radius: 99px;
+    margin-bottom: 14px;
+    text-transform: uppercase; letter-spacing: 1px;
   }
-  .thinking-dots span:nth-child(2) { animation-delay: .2s; }
-  .thinking-dots span:nth-child(3) { animation-delay: .4s; }
-  @keyframes blink { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  .final-card .detail {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--card-border);
+    font-size: 15px;
+  }
+  .final-card .detail:last-of-type { border-bottom: none; }
+  .final-card .label { color: var(--muted); font-size: 13px; }
+  .final-card .value { font-weight: 700; text-align: right; }
+  .final-card .note {
+    margin-top: 16px;
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
 
+  /* Нативные пикеры даты/времени (iPhone-скролл) */
+  .picker-row {
+    display: flex; gap: 10px; margin: 14px 0 6px;
+  }
+  .picker-field {
+    flex: 1;
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .picker-field .pf-label {
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  input[type="date"], input[type="time"] {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--gold);
+    font-size: 17px; font-weight: 700;
+    font-family: inherit;
+    text-align: center;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(80%) sepia(60%) saturate(500%) hue-rotate(2deg);
+    cursor: pointer;
+  }
   .custom-input {
     width: 100%;
-    padding: 14px;
-    border-radius: 12px;
-    border: 1px solid var(--card-border);
     background: rgba(255,255,255,.05);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
     color: var(--text);
     font-size: 15px;
     font-family: inherit;
-    margin: 8px 0 4px;
+    padding: 12px;
+    margin: 10px 0;
     resize: vertical;
+    outline: none;
   }
-  .custom-input::placeholder { color: var(--muted); opacity: .6; }
-  .custom-input:focus { outline: none; border-color: var(--gold); }
+  .custom-input:focus { border-color: var(--gold); }
 
-  /* Финальная карточка */
-  .final-card {
-    background: linear-gradient(160deg, #1e2848, #141b30);
-    border: 1px solid rgba(245,185,66,.5);
-    border-radius: 20px;
-    padding: 30px 24px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-  .final-card::before {
-    content: '❤';
-    position: absolute; top: -20px; right: -14px;
-    font-size: 120px; color: rgba(244,167,185,.08);
-    transform: rotate(15deg);
-  }
-  .final-card .badge {
-    display: inline-block;
-    background: rgba(245,185,66,.15);
-    color: var(--gold);
-    border: 1px solid rgba(245,185,66,.4);
-    padding: 5px 14px; border-radius: 20px;
-    font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-  .final-card h2 { font-size: 24px; margin-bottom: 16px; }
-  .final-card .detail {
-    background: rgba(255,255,255,.04);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin: 8px 0;
-    font-size: 15px;
-    text-align: left;
-    display: flex; justify-content: space-between; gap: 10px;
-  }
-  .final-card .detail .label { color: var(--muted); }
-  .final-card .detail .value { color: var(--gold); font-weight: 600; text-align: right; }
-  .final-card .note {
-    margin-top: 18px; font-size: 13px; color: var(--muted); line-height: 1.6;
-  }
-
-  /* ===== Финал: показываем только выбранные значения ===== */
-  .final-val { display: none; }
-  #act-kalyan:checked  ~ .wrap .fv-act-kalyan,
-  #act-walk:checked     ~ .wrap .fv-act-walk,
-  #act-custom:checked    ~ .wrap .fv-act-custom,
-  #day-tue:checked       ~ .wrap .fv-day-tue,
-  #day-wed:checked       ~ .wrap .fv-day-wed,
-  #day-thu:checked       ~ .wrap .fv-day-thu,
-  #day-fri:checked       ~ .wrap .fv-day-fri,
-  #day-sun:checked       ~ .wrap .fv-day-sun,
-  #extra-cinema:checked  ~ .wrap .fv-extra-cinema,
-  #extra-dinner:checked  ~ .wrap .fv-extra-dinner { display: inline; }
-
-  .fv-day-none { display: inline; }
-  #day-tue:checked ~ .wrap .fv-day-none,
-  #day-wed:checked ~ .wrap .fv-day-none,
-  #day-thu:checked ~ .wrap .fv-day-none,
-  #day-fri:checked ~ .wrap .fv-day-none,
-  #day-sun:checked ~ .wrap .fv-day-none { display: none; }
-  .fv-act-none { display: inline; }
-  #act-kalyan:checked ~ .wrap .fv-act-none,
-  #act-walk:checked    ~ .wrap .fv-act-none,
-  #act-custom:checked   ~ .wrap .fv-act-none { display: none; }
-  .fv-extra-none { display: inline; }
-  #extra-cinema:checked ~ .wrap .fv-extra-none,
-  #extra-dinner:checked  ~ .wrap .fv-extra-none { display: none; }
+  /* Статус отправки */
+  .send-status { display: none; margin-top: 12px; font-size: 14px; line-height: 1.6; }
+  .send-status.ok { color: #6ee7a0; display: block; }
+  .send-status.err { color: #ff7b7b; display: block; }
+  .btn.sending { opacity: .6; pointer-events: none; }
 
   footer {
     text-align: center; margin-top: 26px;
@@ -305,15 +219,12 @@
 </style>
 </head>
 <body>
-<!-- Скрытые radio: запоминают выбор Ани (работает без JS) -->
+<!-- Скрытые radio: запоминают выбор (работает без JS) -->
+<input type="radio" name="who" class="choice-input" id="who-max">
+<input type="radio" name="who" class="choice-input" id="who-anya">
 <input type="radio" name="activity" class="choice-input" id="act-kalyan">
 <input type="radio" name="activity" class="choice-input" id="act-walk">
 <input type="radio" name="activity" class="choice-input" id="act-custom">
-<input type="radio" name="day" class="choice-input" id="day-tue">
-<input type="radio" name="day" class="choice-input" id="day-wed">
-<input type="radio" name="day" class="choice-input" id="day-thu">
-<input type="radio" name="day" class="choice-input" id="day-fri">
-<input type="radio" name="day" class="choice-input" id="day-sun">
 <input type="radio" name="extra" class="choice-input" id="extra-cinema">
 <input type="radio" name="extra" class="choice-input" id="extra-dinner">
 
@@ -334,28 +245,25 @@
     <a class="door dim" href="#door6"><span class="num">6</span><span class="day">Вс</span></a>
   </div>
 
-  <!-- Окошко 1: комплимент -->
+  <!-- Окошко 1: кто выбирает -->
   <div class="screen card" id="door1">
     <div class="tag">Окошко 1 · Вт</div>
-    <h2>Привет, Аня 💌</h2>
-    <div class="content">
-      Первое окошко открывается просто так — без вопросов и условий.<br><br>
-      Просто чтобы сказать: <strong>ты классная</strong>. И это <span class="gold">не факт</span>, что я преувеличиваю — это факт.
-    </div>
-    <a class="btn" href="#door2">Дальше ❤️</a>
+    <h2>Кто открывает календарь? 👀</h2>
+    <div class="hint">Тапни, кто ты — выбор запомнится и попадёт в сообщение ❤️</div>
+    <label class="btn rose-btn opt-label" for="who-max">Я — Максим 😎</label>
+    <label class="btn rose-btn opt-label" for="who-anya">Я — Аня 🌸</label>
+    <a class="btn proceed" href="#door2">Дальше ❤️</a>
   </div>
 
-  <!-- Окошко 2: мем -->
+  <!-- Окошко 2: комплимент -->
   <div class="screen card" id="door2">
     <div class="tag">Окошко 2 · Ср</div>
-    <h2>⚡ Динамо детектед</h2>
+    <h2>Привет, Аня 💌</h2>
     <div class="content">
-      Это окошко открывается, <strong>даже если ты подумала «я подумаю»</strong>.<br><br>
-      В ноябре я уже пытался — меня тогда заигнорили и задинамили 😔<br>
-      Так что теперь динамить давайте не будем, договорились? 😏<br><br>
-      И на будущее: у нас ещё <strong>каток не освоен</strong>. Я помню, что каток был и должен быть ⛸️
+      Это окошко открывается просто так — без вопросов и условий.<br><br>
+      Просто чтобы сказать: <strong>ты классная</strong>. И это <span class="gold">не факт</span>, что я преувеличиваю — это факт.
     </div>
-    <a class="btn" href="#door3">Так и быть, дальше</a>
+    <a class="btn" href="#door3">Дальше ❤️</a>
   </div>
 
   <!-- Окошко 3: что делаем -->
@@ -375,7 +283,7 @@
     <h2>Окей, твоя очередь</h2>
     <div class="content">
       Напиши, <strong>что делаем и куда идем</strong> — Максим открыт для предложений (почти).<br>
-      <span class="rose">Впиши вариант в поле ниже — он автоматически попадёт в финальную карточку.</span>
+      <span class="rose">Впиши вариант в поле ниже — он попадёт в финальную карточку и в сообщение.</span>
     </div>
     <textarea class="custom-input" id="custom-text" rows="3" placeholder="Например: каток ⛸️ или что угодно..."></textarea>
     <label class="btn rose-btn opt-label" for="act-custom">Выбрать мой вариант ✓</label>
@@ -383,16 +291,24 @@
     <a class="btn ghost" href="#door3">Вернуться к выбору</a>
   </div>
 
-  <!-- Окошко 4: когда свободна -->
+  <!-- Окошко 4: дата и время (нативные пикеры, iPhone-скролл) -->
   <div class="screen card" id="door4">
     <div class="tag">Окошко 4 · Пт</div>
-    <h2>Когда ты свободна? 📅</h2>
-    <div class="hint">1) Тапни по дню — он станет золотым ✓<br>2) Нажми «Дальше». Передумать можно в любой момент.</div>
-    <label class="btn rose-btn opt-label" for="day-tue">Во вторник</label>
-    <label class="btn rose-btn opt-label" for="day-wed">В среду (но ты же на складроме 🧗‍♀️)</label>
-    <label class="btn rose-btn opt-label" for="day-thu">В четверг</label>
-    <label class="btn rose-btn opt-label" for="day-fri">В пятницу</label>
-    <label class="btn rose-btn opt-label" for="day-sun">В воскресенье</label>
+    <h2>Когда встречаемся? 📅</h2>
+    <div class="hint">Крути барабанчики — выбери <strong>любую дату и любое время</strong> ⏰</div>
+    <div class="picker-row">
+      <div class="picker-field">
+        <div class="pf-label">Дата</div>
+        <input type="date" id="pick-date">
+      </div>
+      <div class="picker-field">
+        <div class="pf-label">Время</div>
+        <input type="time" id="pick-time">
+      </div>
+    </div>
+    <div class="content" style="margin-top:10px">
+      <span class="rose">Дата и время автоматически попадут в финальную карточку и в сообщение.</span>
+    </div>
     <a class="btn proceed" href="#door5">Дальше 🎬</a>
     <a class="btn ghost" href="#think">Я подумаю 🤔</a>
   </div>
@@ -400,7 +316,6 @@
     <div class="tag">Обработка ответа</div>
     <h2>Думаем... 🤔</h2>
     <div class="content">
-      <span class="thinking-dots"><span>•</span><span>•</span><span>•</span></span><br><br>
       Анализируем ответ «я подумаю»...<br>
       <span class="gold">Динамо-детектор сработал.</span> Возврат к выбору — кнопкой ниже.
     </div>
@@ -417,53 +332,47 @@
     <a class="btn proceed" href="#door6">К финалу ❤️</a>
   </div>
 
-  <!-- Окошко 6: ФИНАЛ — всё выбранное в одной карточке -->
+  <!-- Окошко 6: ФИНАЛ — всё выбранное + отправка в Telegram -->
   <div class="screen" id="door6">
     <div class="card">
       <div class="tag">Окошко 6 · Вс</div>
       <div class="final-card">
         <div class="badge">Свидание подтверждено ✅</div>
-        <h2>Аня, ты согласилась ❤️</h2>
+        <h2 id="final-title">Аня, ты согласилась ❤️</h2>
 
         <div class="detail">
-          <span class="label">День</span>
-          <span class="value">
-            <span class="final-val fv-day-tue">Вторник</span>
-            <span class="final-val fv-day-wed">Среда</span>
-            <span class="final-val fv-day-thu">Четверг</span>
-            <span class="final-val fv-day-fri">Пятница</span>
-            <span class="final-val fv-day-sun">Воскресенье</span>
-            <span class="final-val fv-day-none">выбери в окошке 4 😉</span>
-          </span>
+          <span class="label">Кто выбирает</span>
+          <span class="value" id="fv-who">—</span>
+        </div>
+
+        <div class="detail">
+          <span class="label">Дата</span>
+          <span class="value" id="fv-date">выбери в окошке 4 😉</span>
+        </div>
+
+        <div class="detail">
+          <span class="label">Время</span>
+          <span class="value" id="fv-time">выбери в окошке 4 😉</span>
         </div>
 
         <div class="detail">
           <span class="label">Куда идем</span>
-          <span class="value">
-            <span class="final-val fv-act-kalyan">Кальян 💨</span>
-            <span class="final-val fv-act-walk">Прогулка 🚶‍♀️</span>
-            <span class="final-val fv-act-custom" id="fv-custom-text">свой вариант ✍️</span>
-            <span class="final-val fv-act-none">выбери в окошке 3 😉</span>
-          </span>
+          <span class="value" id="fv-activity">выбери в окошке 3 😉</span>
         </div>
 
         <div class="detail">
           <span class="label">Бонус</span>
-          <span class="value">
-            <span class="final-val fv-extra-cinema">Кино 🍿</span>
-            <span class="final-val fv-extra-dinner">Ужин 🍝</span>
-            <span class="final-val fv-extra-none">выбери в окошке 5 😉</span>
-          </span>
+          <span class="value" id="fv-extra">выбери в окошке 5 😉</span>
         </div>
 
         <div class="note">
-          Один скрин — и Максим всё знает.<br>
-          Скинь его в телегу — <strong>это юридически обязывающий документ</strong>.<br>
-          Отменить нельзя. Динамить бесполезно. Система не предусматривает кнопку «нет» ❤️
+          Нажми кнопку — и выбор <strong>прилетит в Telegram</strong> автоматически.<br>
+          Это юридически обязывающий документ. Отменить нельзя. Динамить бесполезно ❤️
         </div>
       </div>
       <br>
-      <a class="btn" href="#door6">📸 Скринить и скинуть Максиму</a>
+      <button class="btn" id="send-btn" onclick="sendToTelegram()">📨 Отправить выбор в Telegram</button>
+      <div class="send-status" id="send-status"></div>
     </div>
   </div>
 
@@ -473,16 +382,117 @@
 </div>
 </div>
 <script>
-  // Перенос текста из поля «свой вариант» в финальную карточку
+  // ===== КОНФИГ =====
+  var BOT_TOKEN = '9237474672:AAFUL0Ctsf2zdhMelAS5048t95BMZGcD-jw'; // @AnyaMaxDateBot
+  var CHAT_ID   = '-5276515596'; // группа DateGroup
+
+  // ===== Пикеры и поля =====
   var customText = document.getElementById('custom-text');
-  var fvCustom = document.getElementById('fv-custom-text');
-  function syncCustom() {
-    var t = customText.value.trim();
-    fvCustom.textContent = t ? t + ' ✍️' : 'свой вариант ✍️';
+  customText.addEventListener('input', syncFinal);
+  customText.addEventListener('change', syncFinal);
+
+  var pickDate = document.getElementById('pick-date');
+  var pickTime = document.getElementById('pick-time');
+  pickDate.addEventListener('input', syncFinal);
+  pickTime.addEventListener('input', syncFinal);
+
+  // Минимальная дата — сегодня, дефолты
+  var today = new Date();
+  var iso = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  pickDate.min = iso;
+  if (!pickDate.value) pickDate.value = iso;
+  if (!pickTime.value) pickTime.value = '19:00';
+
+  var radios = document.querySelectorAll('.choice-input');
+  radios.forEach(function(r){ r.addEventListener('change', syncFinal); });
+
+  function fmtDate(v) {
+    if (!v) return '';
+    var p = v.split('-');
+    return p[2] + '.' + p[1] + '.' + p[0];
   }
-  customText.addEventListener('input', syncCustom);
-  customText.addEventListener('change', syncCustom);
-  syncCustom();
+
+  function getWho() {
+    if (document.getElementById('who-max').checked) return 'Максим';
+    if (document.getElementById('who-anya').checked) return 'Аня';
+    return '';
+  }
+  function getActivity() {
+    if (document.getElementById('act-kalyan').checked) return 'Кальян 💨';
+    if (document.getElementById('act-walk').checked) return 'Прогулка 🚶‍♀️';
+    var t = customText.value.trim();
+    if (document.getElementById('act-custom').checked) return t ? t + ' ✍️' : 'свой вариант ✍️';
+    return '';
+  }
+  function getExtra() {
+    if (document.getElementById('extra-cinema').checked) return 'Кино 🍿';
+    if (document.getElementById('extra-dinner').checked) return 'Ужин 🍝';
+    return '';
+  }
+
+  function syncFinal() {
+    var who = getWho();
+    document.getElementById('fv-who').textContent = who || '—';
+    document.getElementById('final-title').textContent =
+      who === 'Максим' ? 'Максим выбрал ❤️' : 'Аня, ты согласилась ❤️';
+
+    var d = pickDate.value ? fmtDate(pickDate.value) : '';
+    document.getElementById('fv-date').textContent = d || 'выбери в окошке 4 😉';
+    document.getElementById('fv-time').textContent = pickTime.value || 'выбери в окошке 4 😉';
+
+    document.getElementById('fv-activity').textContent = getActivity() || 'выбери в окошке 3 😉';
+    document.getElementById('fv-extra').textContent = getExtra() || 'выбери в окошке 5 😉';
+  }
+  syncFinal();
+
+  // ===== Отправка в Telegram =====
+  function sendToTelegram() {
+    var btn = document.getElementById('send-btn');
+    var st = document.getElementById('send-status');
+    st.className = 'send-status';
+    st.textContent = '';
+
+    var who = getWho() || 'Кто-то';
+    var d = pickDate.value ? fmtDate(pickDate.value) : 'не выбрана';
+    var t = pickTime.value || 'не выбрано';
+    var act = getActivity() || 'не выбрано';
+    var extra = getExtra() || 'не выбран';
+
+    var msg = '💌 Выбор свидания с адвент-календаря\n\n' +
+      'Кто выбрал: ' + who + '\n' +
+      '📅 Дата: ' + d + '\n' +
+      '⏰ Время: ' + t + '\n' +
+      '💨 Куда: ' + act + '\n' +
+      '🎬 Бонус: ' + extra + '\n\n' +
+      'Динамо-детектор: не сработал ✅';
+
+    btn.classList.add('sending');
+    btn.textContent = 'Отправляем...';
+
+    fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: msg })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      btn.classList.remove('sending');
+      btn.textContent = '📨 Отправить выбор в Telegram';
+      if (res.ok) {
+        st.className = 'send-status ok';
+        st.innerHTML = '✅ Выбор отправлен! Жди подтверждения в Telegram.<br>Динамить уже бесполезно ❤️';
+      } else {
+        st.className = 'send-status err';
+        st.textContent = '❌ Ошибка: ' + (res.description || 'не удалось отправить');
+      }
+    })
+    .catch(function(){
+      btn.classList.remove('sending');
+      btn.textContent = '📨 Отправить выбор в Telegram';
+      st.className = 'send-status err';
+      st.textContent = '❌ Нет интернета или API недоступен. Скринь финал и кидай в телегу 😉';
+    });
+  }
 </script>
 </body>
 </html>
