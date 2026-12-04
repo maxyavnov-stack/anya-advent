@@ -233,6 +233,10 @@
       <button class="btn" id="pickup-no-btn" onclick="pickPickup('Доберусь сама 🚶‍♀️', this)">Доберусь сама 🚶‍♀️</button>
     </div>
 
+    <!-- Комментарий (опционально) -->
+    <button class="btn ghost" id="comment-toggle" onclick="toggleComment()">💬 Добавить комментарий?</button>
+    <textarea class="custom-input" id="comment-text" rows="2" placeholder="Детали, пожелания, что угодно..."></textarea>
+
     <button class="btn" style="margin-top:18px" id="send-btn" onclick="sendInvite()">💌 Отправить приглашение</button>
     <div class="send-status" id="send-status"></div>
     <button class="btn ghost" onclick="showScreen('days')">← Вернуться к дням</button>
@@ -346,6 +350,15 @@
     btn.classList.add('selected');
     state.pickup = val;
   }
+  function toggleComment() {
+    var ta = document.getElementById('comment-text');
+    var tgl = document.getElementById('comment-toggle');
+    var show = !ta.classList.contains('show');
+    ta.classList.toggle('show', show);
+    tgl.classList.toggle('selected', show);
+    tgl.textContent = show ? '💬 Комментарий добавлен ✓' : '💬 Добавить комментарий?';
+    if (show) ta.focus();
+  }
 
   // ===== Отправка =====
   function sendInvite() {
@@ -380,21 +393,31 @@
     var time = document.getElementById('pick-time').value || '19:00';
     var when = fmtDay(state.date) + ', ' + fmtDate(state.date);
 
+    // Комментарий (если поле открыто и заполнено)
+    var comment = '';
+    var cta = document.getElementById('comment-text');
+    if (cta.classList.contains('show')) {
+      var c = cta.value.trim();
+      if (c) comment = '\n💬 <b>Комментарий:</b> ' + c + '\n';
+    }
+
     var msg;
     if (state.who === 'max') {
-      msg = '💌 МАКС ПРИГЛАШАЕТ АНЮ НА СВИДАНИЕ\n\n' +
-        '📅 Когда: ' + when + '\n' +
-        '⏰ Время: ' + time + '\n' +
-        '💨 Куда: ' + act.toLowerCase() + '\n' +
-        '🚗 За тобой заехать?\n\n' +
-        'Жду тебя ❤️';
+      msg = '💌 <b>МАКС ПРИГЛАШАЕТ АНЮ НА СВИДАНИЕ</b>\n\n' +
+        '📅 <b>Когда:</b> ' + when + '\n' +
+        '⏰ <b>Время:</b> ' + time + '\n' +
+        '💨 <b>Куда:</b> ' + act.toLowerCase() + '\n' +
+        '🚗 <b>За тобой заехать?</b>\n' +
+        comment + '\n' +
+        'Буду рад тебя видеть 🌿';
     } else {
-      msg = '💌 АНЯ ПРИГЛАШАЕТ МАКСА НА СВИДАНИЕ\n\n' +
-        '📅 Когда: ' + when + '\n' +
-        '⏰ Время: ' + time + '\n' +
-        '💨 Куда: ' + act.toLowerCase() + '\n' +
-        '🚗 ' + state.pickup + '\n\n' +
-        'Буду ждать ❤️';
+      msg = '💌 <b>АНЯ ПРИГЛАШАЕТ МАКСА НА СВИДАНИЕ</b>\n\n' +
+        '📅 <b>Когда:</b> ' + when + '\n' +
+        '⏰ <b>Время:</b> ' + time + '\n' +
+        '💨 <b>Куда:</b> ' + act.toLowerCase() + '\n' +
+        '🚗 ' + state.pickup + '\n' +
+        comment + '\n' +
+        'Рада буду увидеться 🌿';
     }
 
     btn.classList.add('sending');
@@ -403,7 +426,7 @@
     fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CHAT_ID, text: msg })
+      body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'HTML' })
     })
     .then(function(r){ return r.json(); })
     .then(function(res){
