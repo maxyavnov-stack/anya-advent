@@ -192,8 +192,7 @@
   <!-- ЭКРАН 0: кто выбирает -->
   <div class="screen card active" id="who">
     <div class="tag">шаг 1 из 3</div>
-    <h2>Кто отправляет приглашение? 🌿</h2>
-    <div class="sub">Выбери, кто ты — от этого зависит текст приглашения</div>
+    <h2>Кто заполняет? 🌿</h2>
     <button class="btn" id="who-max-btn" onclick="pickWho('max')">Я — Максим 😎</button>
     <button class="btn" id="who-anya-btn" onclick="pickWho('anya')">Я — Аня 🌸</button>
   </div>
@@ -202,8 +201,13 @@
   <div class="screen card" id="days">
     <div class="tag">шаг 2 из 3</div>
     <h2>Выбери день 📅</h2>
-    <div class="sub">Неделя с сегодняшнего дня — прошлые дни уже не выбрать</div>
+    <div class="sub">Ближайшие дни — или любой другой на будущее</div>
     <div class="grid" id="week-grid"></div>
+    <div class="picker-field" id="custom-day-field" style="display:none">
+      <div class="pf-label">Другой день</div>
+      <input type="date" id="custom-day">
+    </div>
+    <button class="btn ghost" onclick="showScreen('who')">← Назад</button>
   </div>
 
   <!-- ЭКРАН 2: карточка дня -->
@@ -276,7 +280,7 @@
     var grid = document.getElementById('week-grid');
     grid.innerHTML = '';
     var today = new Date();
-    for (var i = 0; i < 7; i++) {
+    for (var i = 0; i < 8; i++) {
       var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
       var tile = document.createElement('a');
       tile.className = 'day-tile' + (i === 0 ? ' today' : '');
@@ -286,6 +290,7 @@
         el.addEventListener('click', function(e){
           e.preventDefault();
           state.date = dd;
+          document.getElementById('custom-day-field').style.display = 'none';
           document.querySelectorAll('.day-tile').forEach(function(t){ t.classList.remove('selected'); });
           el.classList.add('selected');
           document.getElementById('day-title').textContent = fmtDay(dd) + ', ' + fmtDate(dd) + ' 🌿';
@@ -294,6 +299,28 @@
       })(d, tile);
       grid.appendChild(tile);
     }
+    // 9-я плитка: другой день
+    var other = document.createElement('a');
+    other.className = 'day-tile';
+    other.href = '#days';
+    other.innerHTML = '<div class="d-num">✨</div><div class="d-name">Другой день</div>';
+    other.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelectorAll('.day-tile').forEach(function(t){ t.classList.remove('selected'); });
+      other.classList.add('selected');
+      var f = document.getElementById('custom-day-field');
+      f.style.display = 'block';
+      var inp = document.getElementById('custom-day');
+      inp.min = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+      inp.addEventListener('change', function(){
+        if (!inp.value) return;
+        var p = inp.value.split('-');
+        state.date = new Date(+p[0], +p[1]-1, +p[2]);
+        document.getElementById('day-title').textContent = fmtDay(state.date) + ', ' + fmtDate(state.date) + ' 🌿';
+        showScreen('day-card');
+      });
+    });
+    grid.appendChild(other);
   }
   buildWeek();
 
@@ -384,7 +411,8 @@
       btn.textContent = '💌 Отправить приглашение';
       if (res.ok) {
         st.className = 'send-status ok';
-        st.innerHTML = '✅ Приглашение отправлено!<br><a href="' + TG_LINK + '">Открыть в Telegram →</a>';
+        var partner = (state.who === 'max') ? 'Аней' : 'Максом';
+        st.innerHTML = '✅ Приглашение отправлено!<br>Обсудить детали встречи можешь с ' + partner + ' тут → <a href="' + TG_LINK + '">группа Telegram</a>';
       } else {
         st.className = 'send-status err';
         st.textContent = 'Не удалось отправить. Попробуй ещё раз 🙂';
