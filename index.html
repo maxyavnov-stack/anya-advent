@@ -286,7 +286,7 @@
   <div class="screen card" id="sent">
     <div class="tag">готово 🎉</div>
     <h2>Приглашение отправлено!</h2>
-    <p style="color:var(--muted);line-height:1.5">Оно уже в группе — вторая половинка его увидит и ответит 💌</p>
+    <p style="color:var(--muted);line-height:1.5">Можешь проверить бронь тут — Макс/Аня обязательно прочтёт 💌</p>
     <a class="btn" href="https://t.me/+DFtRxDHs_0czZTZi" target="_blank" rel="noopener">💬 Открыть группу Telegram</a>
     <button class="btn ghost" onclick="location.reload()">Начать заново</button>
   </div>
@@ -564,7 +564,7 @@
       pastWarn = '\n<i>⚠️ Варнинг: ' + (state.who === 'max' ? 'Макс' : 'Аня') + ' пригласил' + (state.who === 'max' ? '' : 'а') + ' на свидание в прошлое, проверьте даты, точно ли тут все ОК?)</i>\n';
     }
     var pickupRow = (state.who === 'max')
-      ? '🚗 Заеду за тобой\n'
+      ? '🚗 Заеду за тобой?\n'
       : '🚗 <b>Заезд:</b> ' + state.pickup + '\n';
     var commentRow = comment
       ? '💬 <b>Комментарий:</b> ' + comment.replace('\n💬 <b>Комментарий:</b> ', '').replace('\n', '') + '\n'
