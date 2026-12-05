@@ -276,6 +276,18 @@
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
     document.getElementById(id).classList.add('active');
     window.scrollTo(0, 0);
+    // Возврат к выбору дня: сбрасываем «Другой день», чтобы было очевидно, что можно перевыбрать
+    if (id === 'days') {
+      document.querySelectorAll('.day-tile').forEach(function(t){
+        if (t.textContent.indexOf('Другой день') !== -1) {
+          t.classList.remove('selected');
+        }
+      });
+      var cf = document.getElementById('custom-day-field');
+      if (cf) { cf.style.display = 'none'; }
+      var ci = document.getElementById('custom-day');
+      if (ci) { ci.value = ''; }
+    }
   }
 
   // ===== Шаг 1: кто =====
@@ -323,6 +335,7 @@
       state.date = null;
       document.querySelectorAll('.day-tile').forEach(function(t){ t.classList.remove('selected'); });
       other.classList.add('selected');
+      document.getElementById('custom-day').value = '';
       var f = document.getElementById('custom-day-field');
       f.style.display = 'block';
       var inp = document.getElementById('custom-day');
