@@ -91,8 +91,8 @@
     border: 1px solid var(--card-border);
     color: var(--muted);
   }
-  .time-select {
-    flex: 1;
+  .time-input {
+    width: 100%;
     background: var(--card);
     border: 1px solid var(--card-border);
     color: var(--cream);
@@ -101,6 +101,9 @@
     font-size: 16px;
     -webkit-appearance: none;
     appearance: none;
+  }
+  .time-input::-webkit-date-and-time-value {
+    text-align: left;
   }
   .btn:disabled {
     background: #3a453e !important;
@@ -250,10 +253,7 @@
 
     <div class="picker-field">
       <div class="pf-label">Время</div>
-      <div style="display:flex;gap:10px">
-        <select id="pick-hour" class="time-select" onchange="checkPast();updateSendBtn()"></select>
-        <select id="pick-min" class="time-select" onchange="checkPast();updateSendBtn()"></select>
-      </div>
+      <input type="time" id="pick-time" class="time-input" onchange="checkPast();updateSendBtn()" oninput="checkPast();updateSendBtn()">
     </div>
 
     <!-- Вопрос только для Ани -->
@@ -297,6 +297,23 @@
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
     document.getElementById(id).classList.add('active');
     window.scrollTo(0, 0);
+    if (id === 'days') resetDayCard();
+  }
+
+  // Сброс выбора «куда» и времени при возврате к экрану дней
+  function resetDayCard() {
+    clearBtns(['act-walk-btn', 'act-mac-btn', 'act-kalyan-btn', 'act-custom-btn', 'pickup-yes-btn', 'pickup-no-btn']);
+    state.activity = '';
+    state.pickup = '';
+    var ta = document.getElementById('custom-text');
+    ta.classList.remove('show');
+    ta.value = '';
+    var ti = document.getElementById('pick-time');
+    ti.value = defaultTime();
+    var st = document.getElementById('send-status');
+    st.className = 'send-status';
+    st.textContent = '';
+    updateSendBtn();
   }
 
   // ===== Шаг 1: кто =====
@@ -397,34 +414,29 @@
   }
   buildWeek();
 
-  // Селекты времени: часы + минуты (шаг 5)
-  (function(){
-    var hs = document.getElementById('pick-hour');
-    var ms = document.getElementById('pick-min');
+  // Текущее время, округлённое вверх до 5 минут
+  function defaultTime() {
     var n = new Date();
     var m = Math.ceil(n.getMinutes() / 5) * 5;
     var h = n.getHours();
     if (m === 60) { m = 0; h = (h + 1) % 24; }
-    for (var i = 0; i < 24; i++) {
-      var o = document.createElement('option');
-      o.value = String(i).padStart(2,'0');
-      o.textContent = o.value;
-      if (i === h) o.selected = true;
-      hs.appendChild(o);
-    }
-    for (var j = 0; j < 60; j += 5) {
-      var o2 = document.createElement('option');
-      o2.value = String(j).padStart(2,'0');
-      o2.textContent = o2.value;
-      if (j === m) o2.selected = true;
-      ms.appendChild(o2);
-    }
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+  }
+
+  // iOS-баг: после «Сбросить» в пикере поле пустеет и повторно не открывается.
+  // Лечим тем, что сразу восстанавливаем значение — пикер всегда открывается.
+  (function(){
+    var ti = document.getElementById('pick-time');
+    ti.value = defaultTime();
+    ['change', 'input'].forEach(function(ev){
+      ti.addEventListener(ev, function(){
+        if (!ti.value) ti.value = defaultTime();
+      });
+    });
   })();
 
   function getTime() {
-    var h = document.getElementById('pick-hour').value;
-    var m = document.getElementById('pick-min').value;
-    return h && m ? h + ':' + m : '';
+    return document.getElementById('pick-time').value || '';
   }
 
   // ===== Шаг 3: выборы в карточке дня =====
