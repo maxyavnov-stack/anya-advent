@@ -224,14 +224,15 @@
     <h2 id="day-title">День 🌿</h2>
 
     <div class="hint">Куда идем?</div>
-    <button class="btn" id="act-kalyan-btn" onclick="pickActivity('Кальян 💨', this)">Кальян 💨</button>
     <button class="btn" id="act-walk-btn" onclick="pickActivity('Прогулка 🚶‍♀️', this)">Прогулка 🚶‍♀️</button>
+    <button class="btn" id="act-mac-btn" onclick="pickActivity('МакШнакнекс 🍟', this)">МакШнакнекс 🍟</button>
+    <button class="btn" id="act-kalyan-btn" onclick="pickActivity('Кальян 💨', this)">Кальян 💨</button>
     <button class="btn" id="act-custom-btn" onclick="pickActivity('custom', this)">Свой вариант ✍️</button>
     <textarea class="custom-input" id="custom-text" rows="2" placeholder="Напиши, куда идем..."></textarea>
 
     <div class="picker-field">
       <div class="pf-label">Время</div>
-      <input type="time" id="pick-time" value="19:00" onchange="checkPast()">
+      <input type="time" id="pick-time" onchange="checkPast()" oninput="checkPast()">
     </div>
 
     <!-- Вопрос только для Ани -->
@@ -319,6 +320,7 @@
     other.innerHTML = '<div class="d-num">✨</div><div class="d-name">Другой день</div>';
     other.addEventListener('click', function(e){
       e.preventDefault();
+      state.date = null;
       document.querySelectorAll('.day-tile').forEach(function(t){ t.classList.remove('selected'); });
       other.classList.add('selected');
       var f = document.getElementById('custom-day-field');
@@ -354,12 +356,22 @@
   }
   buildWeek();
 
+  // Дефолтное время = текущее (округлённое до 5 минут вверх)
+  (function(){
+    var n = new Date();
+    var m = Math.ceil(n.getMinutes() / 5) * 5;
+    var h = n.getHours();
+    if (m === 60) { m = 0; h = (h + 1) % 24; }
+    document.getElementById('pick-time').value =
+      String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+  })();
+
   // ===== Шаг 3: выборы в карточке дня =====
   function clearBtns(ids) {
     ids.forEach(function(id){ document.getElementById(id).classList.remove('selected'); });
   }
   function pickActivity(val, btn) {
-    clearBtns(['act-kalyan-btn','act-walk-btn','act-custom-btn']);
+    clearBtns(['act-walk-btn','act-mac-btn','act-kalyan-btn','act-custom-btn']);
     btn.classList.add('selected');
     var ta = document.getElementById('custom-text');
     if (val === 'custom') {
