@@ -287,7 +287,7 @@
     <div class="tag">готово 🎉</div>
     <h2>Приглашение отправлено!</h2>
     <p style="color:var(--muted);line-height:1.5" id="sent-text">Можешь проверить бронь тут — вторая половинка обязательно прочтёт 💌</p>
-    <a class="btn" href="https://t.me/+DFtRxDHs_0czZTZi" target="_blank" rel="noopener">💬 Открыть группу Telegram</a>
+    <a class="btn" id="sent-link" href="https://t.me/+DFtRxDHs_0czZTZi" target="_blank" rel="noopener">💬 Открыть приглашение в группе</a>
     <button class="btn ghost" onclick="location.reload()">Начать заново</button>
   </div>
 
@@ -299,7 +299,7 @@
 <script>
   // ===== КОНФИГ =====
   var BOT_TOKEN = '9237474672:AAFUL0Ctsf2zdhMelAS5048t95BMZGcD-jw'; // @AnyaMaxDateBot
-  var CHAT_ID   = '-5276515596'; // группа DateGroup
+  var CHAT_ID   = '-1005715308174'; // супергруппа Date night?
   var TG_LINK   = 'https://t.me/+DFtRxDHs_0czZTZi'; // инвайт в группу DateGroup
 
   // ===== Состояние =====
@@ -608,6 +608,10 @@
         st.textContent = '✅ Приглашение отправлено!';
         var reader = (state.who === 'max') ? 'Аня' : 'Макс';
         document.getElementById('sent-text').textContent = 'Можешь проверить бронь тут — ' + reader + ' обязательно прочтёт 💌';
+        var msgId = res.result && res.result.message_id;
+        if (msgId) {
+          document.getElementById('sent-link').href = 'https://t.me/c/5715308174/' + msgId;
+        }
         setTimeout(function(){ showScreen('sent'); }, 600);
       } else {
         st.className = 'send-status err';
