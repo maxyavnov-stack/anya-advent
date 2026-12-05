@@ -286,7 +286,7 @@
   <div class="screen card" id="sent">
     <div class="tag">готово 🎉</div>
     <h2>Приглашение отправлено!</h2>
-    <p style="color:var(--muted);line-height:1.5">Можешь проверить бронь тут — Макс/Аня обязательно прочтёт 💌</p>
+    <p style="color:var(--muted);line-height:1.5" id="sent-text">Можешь проверить бронь тут — вторая половинка обязательно прочтёт 💌</p>
     <a class="btn" href="https://t.me/+DFtRxDHs_0czZTZi" target="_blank" rel="noopener">💬 Открыть группу Telegram</a>
     <button class="btn ghost" onclick="location.reload()">Начать заново</button>
   </div>
@@ -606,6 +606,8 @@
         btn.disabled = true;
         st.className = 'send-status ok';
         st.textContent = '✅ Приглашение отправлено!';
+        var reader = (state.who === 'max') ? 'Аня' : 'Макс';
+        document.getElementById('sent-text').textContent = 'Можешь проверить бронь тут — ' + reader + ' обязательно прочтёт 💌';
         setTimeout(function(){ showScreen('sent'); }, 600);
       } else {
         st.className = 'send-status err';
