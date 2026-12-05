@@ -231,7 +231,7 @@
 
     <div class="picker-field">
       <div class="pf-label">Время</div>
-      <input type="time" id="pick-time" value="19:00">
+      <input type="time" id="pick-time" value="19:00" onchange="checkPast()">
     </div>
 
     <!-- Вопрос только для Ани -->
@@ -307,6 +307,7 @@
           el.classList.add('selected');
           document.getElementById('day-title').textContent = fmtDay(dd) + ', ' + fmtDate(dd) + ' 🌿';
           showScreen('day-card');
+          checkPast();
         });
       })(d, tile);
       grid.appendChild(tile);
@@ -330,9 +331,26 @@
         state.date = new Date(+p[0], +p[1]-1, +p[2]);
         document.getElementById('day-title').textContent = fmtDay(state.date) + ', ' + fmtDate(state.date) + ' 🌿';
         showScreen('day-card');
+        checkPast();
       });
     });
     grid.appendChild(other);
+  }
+
+  // Подсказка: выбранное время уже прошло
+  function checkPast() {
+    var st = document.getElementById('send-status');
+    st.className = 'send-status';
+    st.textContent = '';
+    if (!state.date) return;
+    var time = document.getElementById('pick-time').value || '19:00';
+    var chosen = new Date(state.date);
+    var parts = time.split(':');
+    chosen.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+    if (chosen < new Date()) {
+      st.className = 'send-status err';
+      st.textContent = '⏰ Это время уже прошло — выбери другое 🙂';
+    }
   }
   buildWeek();
 
