@@ -93,17 +93,27 @@
   }
   .time-input {
     width: 100%;
-    background: var(--card);
-    border: 1px solid var(--card-border);
+    background: rgba(168,213,181,.10);
+    border: 1px solid var(--sage);
     color: var(--cream);
     border-radius: 12px;
     padding: 12px;
-    font-size: 16px;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
     -webkit-appearance: none;
     appearance: none;
+    cursor: pointer;
+    transition: background .15s;
   }
   .time-input::-webkit-date-and-time-value {
-    text-align: left;
+    text-align: center;
+  }
+  .time-input:active {
+    background: rgba(168,213,181,.22);
+  }
+  .time-input::-webkit-calendar-picker-indicator {
+    opacity: .9;
   }
   .btn:disabled {
     background: #3a453e !important;
