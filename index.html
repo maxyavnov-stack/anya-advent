@@ -499,6 +499,10 @@
   }
 
   // ===== Отправка =====
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+  }
+
   function sendInvite() {
     var btn = document.getElementById('send-btn');
     var st = document.getElementById('send-status');
@@ -511,6 +515,7 @@
       if (custom && document.getElementById('act-custom-btn').classList.contains('selected')) {
         act = custom;
       }
+      if (act) act = escapeHtml(act);
     }
     if (!act) {
       st.className = 'send-status err';
@@ -536,7 +541,7 @@
     var cta = document.getElementById('comment-text');
     if (cta.classList.contains('show')) {
       var c = cta.value.trim();
-      if (c) comment = '\n💬 <b>Комментарий:</b> ' + c + '\n';
+      if (c) comment = '\n💬 <b>Комментарий:</b> ' + escapeHtml(c) + '\n';
     }
 
     var pastWarn = '';
@@ -547,31 +552,28 @@
       pastWarn = '\n<i>⚠️ Варнинг: ' + (state.who === 'max' ? 'Макс' : 'Аня') + ' пригласил' + (state.who === 'max' ? '' : 'а') + ' на свидание в прошлое, проверьте даты, точно ли тут все ОК?)</i>\n';
     }
     var pickupRow = (state.who === 'max')
-      ? '<tr><td>🚗 <b>Заезд</b></td><td>Заеду за тобой</td></tr>'
-      : '<tr><td>🚗 <b>Заезд</b></td><td>' + state.pickup + '</td></tr>';
+      ? '🚗 Заеду за тобой\n'
+      : '🚗 <b>Заезд:</b> ' + state.pickup + '\n';
     var commentRow = comment
-      ? '<tr><td>💬 <b>Комментарий</b></td><td>' + comment.replace('\n💬 <b>Комментарий:</b> ', '').replace('\n', '') + '</td></tr>'
+      ? '💬 <b>Комментарий:</b> ' + comment.replace('\n💬 <b>Комментарий:</b> ', '').replace('\n', '') + '\n'
       : '';
     var msg;
     if (state.who === 'max') {
       msg = '💌 <b>МАКС ПРИГЛАШАЕТ АНЮ НА СВИДАНИЕ</b>\n\n' +
-        '<table>' +
-        '<tr><td>📅 <b>Когда</b></td><td>' + when + '</td></tr>' +
-        '<tr><td>⏰ <b>Время</b></td><td>' + time + '</td></tr>' +
-        '<tr><td>💨 <b>Куда</b></td><td>' + act.toLowerCase() + '</td></tr>' +
-        pickupRow + commentRow +
-        '</table>\n\n' +
-        pastWarn +
+        '📅 <b>Когда:</b> ' + when + '\n' +
+        '⏰ <b>Время:</b> ' + time + '\n' +
+        '💨 <b>Куда:</b> ' + act.toLowerCase() + '\n' +
+        commentRow +
+        '\n' + pastWarn +
+        pickupRow +
         'Буду рад тебя видеть 🌿';
     } else {
       msg = '💌 <b>АНЯ ПРИГЛАШАЕТ МАКСА НА СВИДАНИЕ</b>\n\n' +
-        '<table>' +
-        '<tr><td>📅 <b>Когда</b></td><td>' + when + '</td></tr>' +
-        '<tr><td>⏰ <b>Время</b></td><td>' + time + '</td></tr>' +
-        '<tr><td>💨 <b>Куда</b></td><td>' + act.toLowerCase() + '</td></tr>' +
+        '📅 <b>Когда:</b> ' + when + '\n' +
+        '⏰ <b>Время:</b> ' + time + '\n' +
+        '💨 <b>Куда:</b> ' + act.toLowerCase() + '\n' +
         pickupRow + commentRow +
-        '</table>\n\n' +
-        pastWarn +
+        '\n' + pastWarn +
         'Рада буду увидеться 🌿';
     }
 
@@ -593,7 +595,7 @@
         st.innerHTML = '✅ Приглашение отправлено!<br>Обсудить детали встречи можешь с ' + partner + ' тут → <a href="' + TG_LINK + '">группа Telegram</a>';
       } else {
         st.className = 'send-status err';
-        st.textContent = 'Не удалось отправить. Попробуй ещё раз 🙂';
+        st.textContent = 'Не удалось отправить: ' + (res.description || 'попробуй ещё раз 🙂');
       }
     })
     .catch(function(){
