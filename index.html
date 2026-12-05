@@ -427,6 +427,13 @@
       if (c) comment = '\n💬 <b>Комментарий:</b> ' + c + '\n';
     }
 
+    var pastWarn = '';
+    var chosen = new Date(state.date);
+    var tp = time.split(':');
+    chosen.setHours(parseInt(tp[0], 10), parseInt(tp[1], 10), 0, 0);
+    if (chosen < new Date()) {
+      pastWarn = '\n<i>⚠️ Варнинг: ' + (state.who === 'max' ? 'Макс' : 'Аня') + ' пригласил' + (state.who === 'max' ? '' : 'а') + ' на свидание в прошлое, проверьте даты, точно ли тут все ОК?)</i>\n';
+    }
     var pickupRow = (state.who === 'max')
       ? '<tr><td>🚗 <b>Заезд</b></td><td>Заеду за тобой</td></tr>'
       : '<tr><td>🚗 <b>Заезд</b></td><td>' + state.pickup + '</td></tr>';
@@ -442,6 +449,7 @@
         '<tr><td>💨 <b>Куда</b></td><td>' + act.toLowerCase() + '</td></tr>' +
         pickupRow + commentRow +
         '</table>\n\n' +
+        pastWarn +
         'Буду рад тебя видеть 🌿';
     } else {
       msg = '💌 <b>АНЯ ПРИГЛАШАЕТ МАКСА НА СВИДАНИЕ</b>\n\n' +
@@ -451,6 +459,7 @@
         '<tr><td>💨 <b>Куда</b></td><td>' + act.toLowerCase() + '</td></tr>' +
         pickupRow + commentRow +
         '</table>\n\n' +
+        pastWarn +
         'Рада буду увидеться 🌿';
     }
 
