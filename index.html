@@ -237,9 +237,9 @@
     <button class="btn" id="act-custom-btn" onclick="pickActivity('custom', this)">Свой вариант ✍️</button>
     <textarea class="custom-input" id="custom-text" rows="2" placeholder="Напиши, куда идем..." oninput="updateSendBtn()"></textarea>
 
-    <div class="picker-field">
-      <div class="pf-label">Время</div>
-      <input type="time" id="pick-time" onchange="checkPast()" oninput="checkPast()">
+    <div class="picker-field" id="time-field" onclick="reopenTimePicker()">
+      <div class="pf-label">Время <span id="time-hint" style="color:#e8b4b4;font-weight:600">— выбери ⏰</span></div>
+      <input type="time" id="pick-time" onchange="checkPast();updateSendBtn()" oninput="checkPast();updateSendBtn()">
     </div>
 
     <!-- Вопрос только для Ани -->
@@ -406,8 +406,21 @@
         act = custom;
       }
     }
-    var ok = state.date && act && (state.who !== 'anya' || state.pickup);
+    var timeOk = !!document.getElementById('pick-time').value;
+    document.getElementById('time-hint').style.display = timeOk ? 'none' : 'inline';
+    var ok = state.date && act && timeOk && (state.who !== 'anya' || state.pickup);
     document.getElementById('send-btn').disabled = !ok;
+  }
+
+  // iOS-баг: после очистки input[type=time] повторный клик не открывает пикер.
+  // Пересоздаём поле, если оно пустое — пикер открывается заново.
+  function reopenTimePicker() {
+    var inp = document.getElementById('pick-time');
+    if (inp.value) return;
+    var fresh = inp.cloneNode(false);
+    inp.parentNode.replaceChild(fresh, inp);
+    fresh.addEventListener('click', function(){ fresh.focus(); fresh.click(); });
+    setTimeout(function(){ fresh.focus(); fresh.click(); }, 50);
   }
 
   function pickActivity(val, btn) {
