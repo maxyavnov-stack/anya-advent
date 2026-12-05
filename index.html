@@ -91,6 +91,17 @@
     border: 1px solid var(--card-border);
     color: var(--muted);
   }
+  .time-select {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    color: var(--cream);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 16px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
   .btn:disabled {
     background: #3a453e !important;
     color: #7a857e !important;
@@ -237,9 +248,12 @@
     <button class="btn" id="act-custom-btn" onclick="pickActivity('custom', this)">Свой вариант ✍️</button>
     <textarea class="custom-input" id="custom-text" rows="2" placeholder="Напиши, куда идем..." oninput="updateSendBtn()"></textarea>
 
-    <div class="picker-field" id="time-field" onclick="reopenTimePicker()">
-      <div class="pf-label">Время <span id="time-hint" style="color:#e8b4b4;font-weight:600">— выбери ⏰</span></div>
-      <input type="time" id="pick-time" onchange="checkPast();updateSendBtn()" oninput="checkPast();updateSendBtn()">
+    <div class="picker-field">
+      <div class="pf-label">Время</div>
+      <div style="display:flex;gap:10px">
+        <select id="pick-hour" class="time-select" onchange="checkPast();updateSendBtn()"></select>
+        <select id="pick-min" class="time-select" onchange="checkPast();updateSendBtn()"></select>
+      </div>
     </div>
 
     <!-- Вопрос только для Ани -->
@@ -372,7 +386,7 @@
     st.className = 'send-status';
     st.textContent = '';
     if (!state.date) return;
-    var time = document.getElementById('pick-time').value || '19:00';
+    var time = getTime() || '19:00';
     var chosen = new Date(state.date);
     var parts = time.split(':');
     chosen.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
@@ -383,15 +397,35 @@
   }
   buildWeek();
 
-  // Дефолтное время = текущее (округлённое до 5 минут вверх)
+  // Селекты времени: часы + минуты (шаг 5)
   (function(){
+    var hs = document.getElementById('pick-hour');
+    var ms = document.getElementById('pick-min');
     var n = new Date();
     var m = Math.ceil(n.getMinutes() / 5) * 5;
     var h = n.getHours();
     if (m === 60) { m = 0; h = (h + 1) % 24; }
-    document.getElementById('pick-time').value =
-      String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+    for (var i = 0; i < 24; i++) {
+      var o = document.createElement('option');
+      o.value = String(i).padStart(2,'0');
+      o.textContent = o.value;
+      if (i === h) o.selected = true;
+      hs.appendChild(o);
+    }
+    for (var j = 0; j < 60; j += 5) {
+      var o2 = document.createElement('option');
+      o2.value = String(j).padStart(2,'0');
+      o2.textContent = o2.value;
+      if (j === m) o2.selected = true;
+      ms.appendChild(o2);
+    }
   })();
+
+  function getTime() {
+    var h = document.getElementById('pick-hour').value;
+    var m = document.getElementById('pick-min').value;
+    return h && m ? h + ':' + m : '';
+  }
 
   // ===== Шаг 3: выборы в карточке дня =====
   function clearBtns(ids) {
@@ -406,22 +440,11 @@
         act = custom;
       }
     }
-    var timeOk = !!document.getElementById('pick-time').value;
-    document.getElementById('time-hint').style.display = timeOk ? 'none' : 'inline';
+    var timeOk = !!getTime();
     var ok = state.date && act && timeOk && (state.who !== 'anya' || state.pickup);
     document.getElementById('send-btn').disabled = !ok;
   }
 
-  // iOS-баг: после очистки input[type=time] повторный клик не открывает пикер.
-  // Пересоздаём поле, если оно пустое — пикер открывается заново.
-  function reopenTimePicker() {
-    var inp = document.getElementById('pick-time');
-    if (inp.value) return;
-    var fresh = inp.cloneNode(false);
-    inp.parentNode.replaceChild(fresh, inp);
-    fresh.addEventListener('click', function(){ fresh.focus(); fresh.click(); });
-    setTimeout(function(){ fresh.focus(); fresh.click(); }, 50);
-  }
 
   function pickActivity(val, btn) {
     clearBtns(['act-walk-btn','act-mac-btn','act-kalyan-btn','act-custom-btn']);
@@ -483,7 +506,7 @@
       return;
     }
 
-    var time = document.getElementById('pick-time').value || '19:00';
+    var time = getTime() || '19:00';
     var when = fmtDay(state.date) + ', ' + fmtDate(state.date);
 
     // Комментарий (если поле открыто и заполнено)
