@@ -276,18 +276,6 @@
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
     document.getElementById(id).classList.add('active');
     window.scrollTo(0, 0);
-    // Возврат к выбору дня: сбрасываем «Другой день», чтобы было очевидно, что можно перевыбрать
-    if (id === 'days') {
-      document.querySelectorAll('.day-tile').forEach(function(t){
-        if (t.textContent.indexOf('Другой день') !== -1) {
-          t.classList.remove('selected');
-        }
-      });
-      var cf = document.getElementById('custom-day-field');
-      if (cf) { cf.style.display = 'none'; }
-      var ci = document.getElementById('custom-day');
-      if (ci) { ci.value = ''; }
-    }
   }
 
   // ===== Шаг 1: кто =====
@@ -345,9 +333,26 @@
         var p = inp.value.split('-');
         state.date = new Date(+p[0], +p[1]-1, +p[2]);
         document.getElementById('day-title').textContent = fmtDay(state.date) + ', ' + fmtDate(state.date) + ' 🌿';
+        checkPast();
+      });
+      // Кнопка подтверждения вместо автоперехода (iOS сам триггерит change при открытии пикера)
+      if (document.getElementById('custom-day-go')) return;
+      var go = document.createElement('button');
+      go.id = 'custom-day-go';
+      go.className = 'btn';
+      go.style.marginTop = '10px';
+      go.textContent = 'Дальше →';
+      go.addEventListener('click', function(){
+        if (!state.date) {
+          var st = document.getElementById('send-status');
+          st.className = 'send-status err';
+          st.textContent = 'Сначала выбери дату 📅';
+          return;
+        }
         showScreen('day-card');
         checkPast();
       });
+      f.appendChild(go);
     });
     grid.appendChild(other);
   }
