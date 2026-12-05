@@ -91,6 +91,10 @@
     border: 1px solid var(--card-border);
     color: var(--muted);
   }
+  .btn:disabled {
+    opacity: .45;
+    pointer-events: none;
+  }
   .btn.selected {
     background: rgba(168,213,181,.22);
     color: var(--cream);
@@ -228,7 +232,7 @@
     <button class="btn" id="act-mac-btn" onclick="pickActivity('МакШнакнекс 🍟', this)">МакШнакнекс 🍟</button>
     <button class="btn" id="act-kalyan-btn" onclick="pickActivity('Кальян 💨', this)">Кальян 💨</button>
     <button class="btn" id="act-custom-btn" onclick="pickActivity('custom', this)">Свой вариант ✍️</button>
-    <textarea class="custom-input" id="custom-text" rows="2" placeholder="Напиши, куда идем..."></textarea>
+    <textarea class="custom-input" id="custom-text" rows="2" placeholder="Напиши, куда идем..." oninput="updateSendBtn()"></textarea>
 
     <div class="picker-field">
       <div class="pf-label">Время</div>
@@ -246,7 +250,7 @@
     <button class="btn ghost" id="comment-toggle" onclick="toggleComment()">💬 Добавить комментарий?</button>
     <textarea class="custom-input" id="comment-text" rows="2" placeholder="Детали, пожелания, что угодно..."></textarea>
 
-    <button class="btn" style="margin-top:18px" id="send-btn" onclick="sendInvite()">💌 Отправить приглашение</button>
+    <button class="btn" style="margin-top:18px" id="send-btn" onclick="sendInvite()" disabled>💌 Отправить приглашение</button>
     <div class="send-status" id="send-status"></div>
     <button class="btn ghost" onclick="showScreen('days')">← Вернуться к дням</button>
   </div>
@@ -309,6 +313,7 @@
           document.getElementById('day-title').textContent = fmtDay(dd) + ', ' + fmtDate(dd) + ' 🌿';
           showScreen('day-card');
           checkPast();
+          updateSendBtn();
         });
       })(d, tile);
       grid.appendChild(tile);
@@ -334,6 +339,7 @@
         state.date = new Date(+p[0], +p[1]-1, +p[2]);
         document.getElementById('day-title').textContent = fmtDay(state.date) + ', ' + fmtDate(state.date) + ' 🌿';
         checkPast();
+        updateSendBtn();
       });
       // Кнопка подтверждения вместо автоперехода (iOS сам триггерит change при открытии пикера)
       if (document.getElementById('custom-day-go')) return;
@@ -388,6 +394,19 @@
   function clearBtns(ids) {
     ids.forEach(function(id){ document.getElementById(id).classList.remove('selected'); });
   }
+  // Кнопка «Отправить» активна только когда всё выбрано
+  function updateSendBtn() {
+    var act = state.activity;
+    if (!act) {
+      var custom = document.getElementById('custom-text').value.trim();
+      if (custom && document.getElementById('act-custom-btn').classList.contains('selected')) {
+        act = custom;
+      }
+    }
+    var ok = state.date && act && (state.who !== 'anya' || state.pickup);
+    document.getElementById('send-btn').disabled = !ok;
+  }
+
   function pickActivity(val, btn) {
     clearBtns(['act-walk-btn','act-mac-btn','act-kalyan-btn','act-custom-btn']);
     btn.classList.add('selected');
@@ -400,11 +419,13 @@
       ta.classList.remove('show');
       state.activity = val;
     }
+    updateSendBtn();
   }
   function pickPickup(val, btn) {
     clearBtns(['pickup-yes-btn','pickup-no-btn']);
     btn.classList.add('selected');
     state.pickup = val;
+    updateSendBtn();
   }
   function toggleComment() {
     var ta = document.getElementById('comment-text');
