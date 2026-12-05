@@ -282,6 +282,15 @@
     <button class="btn ghost" onclick="showScreen('days')">← Вернуться к дням</button>
   </div>
 
+  <!-- Экран успеха -->
+  <div class="screen card" id="sent">
+    <div class="tag">готово 🎉</div>
+    <h2>Приглашение отправлено!</h2>
+    <p style="color:var(--muted);line-height:1.5">Оно уже в группе — вторая половинка его увидит и ответит 💌</p>
+    <a class="btn" href="https://t.me/+DFtRxDHs_0czZTZi" target="_blank" rel="noopener">💬 Открыть группу Telegram</a>
+    <button class="btn ghost" onclick="location.reload()">Начать заново</button>
+  </div>
+
   <footer>
     <p>Сделано с любовью ❤️</p>
   </footer>
@@ -503,7 +512,10 @@
     return s.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
   }
 
+  var inviteSent = false;
+
   function sendInvite() {
+    if (inviteSent) return;
     var btn = document.getElementById('send-btn');
     var st = document.getElementById('send-status');
     st.className = 'send-status';
@@ -590,9 +602,11 @@
       btn.classList.remove('sending');
       btn.textContent = '💌 Отправить приглашение';
       if (res.ok) {
+        inviteSent = true;
+        btn.disabled = true;
         st.className = 'send-status ok';
-        var partner = (state.who === 'max') ? 'Аней' : 'Максом';
-        st.innerHTML = '✅ Приглашение отправлено!<br>Обсудить детали встречи можешь с ' + partner + ' тут → <a href="' + TG_LINK + '">группа Telegram</a>';
+        st.textContent = '✅ Приглашение отправлено!';
+        setTimeout(function(){ showScreen('sent'); }, 600);
       } else {
         st.className = 'send-status err';
         st.textContent = 'Не удалось отправить: ' + (res.description || 'попробуй ещё раз 🙂');
